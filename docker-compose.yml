@@ -1,0 +1,27 @@
+services:
+  franchise-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # ─── 数据库 ───
+      # 默认 SQLite (容器内 /app/data/db/franchise.db)
+      # 切 MySQL: DATABASE_URL=mysql+pymysql://user:pass@mysql:3306/franchise_db
+      DATABASE_URL: ${DATABASE_URL:-}
+      # ─── 上游卖家模块 ───
+      TOPM_API_ROOT: ${TOPM_API_ROOT:-https://topm.tech/api}
+      TOPM_BASE_URL: ${TOPM_BASE_URL:-https://topm.tech}
+      TOPM_CONNECT_TIMEOUT: ${TOPM_CONNECT_TIMEOUT:-5}
+      TOPM_READ_TIMEOUT: ${TOPM_READ_TIMEOUT:-60}
+      TOPM_TRUST_ENV: ${TOPM_TRUST_ENV:-1}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    volumes:
+      # 持久化数据: SQLite 数据库 + 上传文件
+      - franchise_data:/app/data
+    ports:
+      - "${FRANCHISE_ADMIN_HTTP_PORT:-6210}:6210"
+    restart: unless-stopped
+
+volumes:
+  franchise_data:
+    driver: local

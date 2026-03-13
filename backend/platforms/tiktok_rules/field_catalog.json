@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "base_required_fields": [
+    {
+      "key": "cat_id",
+      "label": "类目ID",
+      "group": "base",
+      "required": true,
+      "description": "TikTok 末级类目 cat_id"
+    },
+    {
+      "key": "sku",
+      "label": "SKU",
+      "group": "base",
+      "required": true,
+      "description": "系统会同时映射到 goods_sn / sku_sn"
+    },
+    {
+      "key": "goods_name",
+      "label": "商品名称",
+      "group": "base",
+      "required": true,
+      "description": "用于商品标题，也可生成简述/详情默认值"
+    },
+    {
+      "key": "price",
+      "label": "售价",
+      "group": "base",
+      "required": true,
+      "description": "单规格或默认 SKU 售价"
+    },
+    {
+      "key": "stock",
+      "label": "库存",
+      "group": "base",
+      "required": true,
+      "description": "单规格或默认 SKU 库存"
+    },
+    {
+      "key": "identifier_code",
+      "label": "商品识别码",
+      "group": "base",
+      "required": true,
+      "description": "GTIN/EAN/UPC/ISBN/JAN 合规编码，系统可自动推断类型"
+    },
+    {
+      "key": "image_bind_key",
+      "label": "图片绑定键",
+      "group": "base",
+      "required": true,
+      "description": "通常与 SKU 一致，用于匹配压缩包中的图片"
+    }
+  ],
+  "common_field_defaults": {
+    "goods_brief": {
+      "key": "goods_brief",
+      "strategy": "copy_goods_name",
+      "description": "默认复制 goods_name"
+    },
+    "goods_desc": {
+      "key": "goods_desc",
+      "strategy": "html_from_goods_name",
+      "description": "默认用 goods_name 生成简易 HTML 详情"
+    },
+    "weight": {
+      "key": "weight",
+      "strategy": "constant",
+      "value": "500",
+      "description": "默认包裹重量"
+    },
+    "unit": {
+      "key": "unit",
+      "strategy": "constant",
+      "value": "GRAM",
+      "description": "默认重量单位"
+    },
+    "wide": {
+      "key": "wide",
+      "strategy": "constant",
+      "value": "10",
+      "description": "默认包裹宽度(cm)"
+    },
+    "high": {
+      "key": "high",
+      "strategy": "constant",
+      "value": "10",
+      "description": "默认包裹高度(cm)"
+    },
+    "length": {
+      "key": "length",
+      "strategy": "constant",
+      "value": "10",
+      "description": "默认包裹长度(cm)"
+    },
+    "sku_identifier_type": {
+      "key": "sku_identifier_type",
+      "strategy": "infer_from_identifier_code",
+      "description": "根据 identifier_code 自动推断 GTIN/EAN/UPC/ISBN/JAN"
+    }
+  },
+  "safe_enum_defaults": {
+    "color": {
+      "aliases": [
+        "color",
+        "colour",
+        "颜色",
+        "色"
+      ],
+      "preferred_values": [
+        "black",
+        "white",
+        "multicolor",
+        "multi color",
+        "assorted",
+        "other"
+      ]
+    },
+    "size": {
+      "aliases": [
+        "size",
+        "尺寸",
+        "尺码",
+        "码数"
+      ],
+      "preferred_values": [
+        "one size",
+        "onesize",
+        "one-size",
+        "free size",
+        "free",
+        "os",
+        "均码"
+      ]
+    },
+    "gender": {
+      "aliases": [
+        "gender",
+        "性别",
+        "适用性别"
+      ],
+      "preferred_values": [
+        "unisex"
+      ]
+    },
+    "age_group": {
+      "aliases": [
+        "age",
+        "age group",
+        "年龄",
+        "年龄段"
+      ],
+      "preferred_values": [
+        "adult"
+      ]
+    }
+  },
+  "safe_text_defaults": {
+    "color": {
+      "aliases": [
+        "color",
+        "colour",
+        "颜色",
+        "色"
+      ],
+      "default_value": "混发"
+    },
+    "size": {
+      "aliases": [
+        "size",
+        "tamaño",
+        "tamano",
+        "talla",
+        "尺寸",
+        "尺码",
+        "码数"
+      ],
+      "default_value": "均码"
+    },
+    "specification": {
+      "aliases": [
+        "specification",
+        "spec",
+        "especificación",
+        "especificacion",
+        "规格"
+      ],
+      "default_value": "标准款"
+    },
+    "edition": {
+      "aliases": [
+        "edition",
+        "edición",
+        "edicion",
+        "版本"
+      ],
+      "default_value": "标准版"
+    },
+    "charging": {
+      "aliases": [
+        "charging",
+        "charge",
+        "charger",
+        "usb",
+        "充电",
+        "充电方式",
+        "método de carga",
+        "metodo de carga",
+        "modo de carga"
+      ],
+      "default_value": "USB充电"
+    },
+    "with_without": {
+      "aliases": [
+        "with without",
+        "with/without",
+        "有无",
+        "是否"
+      ],
+      "default_value": "无"
+    }
+  }
+}

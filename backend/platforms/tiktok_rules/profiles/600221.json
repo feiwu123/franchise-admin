@@ -1,0 +1,684 @@
+{
+  "cat_id": "600221",
+  "path": [
+    "Textiles para el hogar",
+    "Textiles para el hogar",
+    "Alfombras, felpudos y moquetas"
+  ],
+  "path_text": "Textiles para el hogar > Textiles para el hogar > Alfombras, felpudos y moquetas",
+  "supported_for_batch_v1": true,
+  "restricted_reasons": [],
+  "user_required_fields": [
+    {
+      "key": "cat_id",
+      "label": "类目ID",
+      "group": "base",
+      "required": true,
+      "description": "TikTok 末级类目 cat_id"
+    },
+    {
+      "key": "sku",
+      "label": "SKU",
+      "group": "base",
+      "required": true,
+      "description": "系统会同时映射到 goods_sn / sku_sn"
+    },
+    {
+      "key": "goods_name",
+      "label": "商品名称",
+      "group": "base",
+      "required": true,
+      "description": "用于商品标题，也可生成简述/详情默认值"
+    },
+    {
+      "key": "price",
+      "label": "售价",
+      "group": "base",
+      "required": true,
+      "description": "单规格或默认 SKU 售价"
+    },
+    {
+      "key": "stock",
+      "label": "库存",
+      "group": "base",
+      "required": true,
+      "description": "单规格或默认 SKU 库存"
+    },
+    {
+      "key": "identifier_code",
+      "label": "商品识别码",
+      "group": "base",
+      "required": true,
+      "description": "GTIN/EAN/UPC/ISBN/JAN 合规编码，系统可自动推断类型"
+    },
+    {
+      "key": "image_bind_key",
+      "label": "图片绑定键",
+      "group": "base",
+      "required": true,
+      "description": "通常与 SKU 一致，用于匹配压缩包中的图片"
+    },
+    {
+      "key": "brand_id",
+      "label": "品牌",
+      "group": "brand",
+      "required": true,
+      "source": "brand",
+      "description": "类目未命中唯一默认品牌，请人工提供品牌 ID",
+      "options": [
+        {
+          "value": "7598190017986447121",
+          "label": "123test"
+        },
+        {
+          "value": "7480971507318425345",
+          "label": "TOPM"
+        },
+        {
+          "value": "7543492705696057105",
+          "label": "#aZTK"
+        },
+        {
+          "value": "7519880965704156945",
+          "label": "$ RUINS EVERYTHING"
+        },
+        {
+          "value": "7443768569667897144",
+          "label": "& EVER"
+        },
+        {
+          "value": "7594794729166882576",
+          "label": "&COLLAR"
+        },
+        {
+          "value": "7498247402982278928",
+          "label": "(ar) lenovo, (en) lenovo"
+        },
+        {
+          "value": "7507204964956604177",
+          "label": "(DIS)OBEDIENCE"
+        },
+        {
+          "value": "7559888131387016977",
+          "label": "+Fit"
+        },
+        {
+          "value": "7522394788000237329",
+          "label": "+Watt"
+        },
+        {
+          "value": "7601128812764170000",
+          "label": "- CLEAN RESERVE -"
+        },
+        {
+          "value": "7384672964979099398",
+          "label": "001 London"
+        },
+        {
+          "value": "7524287973907859216",
+          "label": "1 oneTop"
+        },
+        {
+          "value": "7196330502343771910",
+          "label": "1+,ONEPLUS"
+        },
+        {
+          "value": "7304467326123132677",
+          "label": "1-Der"
+        },
+        {
+          "value": "7329745899385800454",
+          "label": "100S"
+        },
+        {
+          "value": "7312454445625919238",
+          "label": "101 Dalmatians"
+        },
+        {
+          "value": "7032166460399257345",
+          "label": "109 pillow"
+        },
+        {
+          "value": "7407795974317393670",
+          "label": "120/Life"
+        },
+        {
+          "value": "7237045792154568454",
+          "label": "123 Treats"
+        },
+        {
+          "value": "7306701080170120966",
+          "label": "1234----"
+        },
+        {
+          "value": "7306769333458585349",
+          "label": "12GRABS"
+        },
+        {
+          "value": "7562877523776947984",
+          "label": "12NANGPAYA,12นางพญา"
+        },
+        {
+          "value": "7476468310860416769",
+          "label": "12Z"
+        },
+        {
+          "value": "7408243030316271366",
+          "label": "15 DAY GUT CLEANSE"
+        },
+        {
+          "value": "7480933027454224145",
+          "label": "17's HAIRCARE"
+        },
+        {
+          "value": "7537575090654037776",
+          "label": "180 the concept"
+        },
+        {
+          "value": "7335332101195417350",
+          "label": "1919 Chocolate"
+        },
+        {
+          "value": "7292726099111429894",
+          "label": "1990s"
+        },
+        {
+          "value": "7338323426869774085",
+          "label": "1Drat"
+        },
+        {
+          "value": "7253346314417620742",
+          "label": "1Hora"
+        },
+        {
+          "value": "7330015808696502022",
+          "label": "1neiSmartech"
+        },
+        {
+          "value": "7334758190757725957",
+          "label": "1PUTT"
+        },
+        {
+          "value": "7277061840562292485",
+          "label": "1ST LADY"
+        },
+        {
+          "value": "7396323141725325062",
+          "label": "1THRIVE"
+        },
+        {
+          "value": "7235720140220958470",
+          "label": "2 M SKIN"
+        },
+        {
+          "value": "7406303365535205126",
+          "label": "20240825"
+        },
+        {
+          "value": "7515422743152674576",
+          "label": "212 MAIN"
+        },
+        {
+          "value": "7475314712016717585",
+          "label": "24 HOUR COMFORT"
+        },
+        {
+          "value": "7330034531833300741",
+          "label": "27HH"
+        }
+      ]
+    }
+  ],
+  "system_autofill": {
+    "common_fields": {
+      "goods_brief": {
+        "key": "goods_brief",
+        "strategy": "copy_goods_name",
+        "description": "默认复制 goods_name"
+      },
+      "goods_desc": {
+        "key": "goods_desc",
+        "strategy": "html_from_goods_name",
+        "description": "默认用 goods_name 生成简易 HTML 详情"
+      },
+      "weight": {
+        "key": "weight",
+        "strategy": "constant",
+        "value": "500",
+        "description": "默认包裹重量"
+      },
+      "unit": {
+        "key": "unit",
+        "strategy": "constant",
+        "value": "GRAM",
+        "description": "默认重量单位"
+      },
+      "wide": {
+        "key": "wide",
+        "strategy": "constant",
+        "value": "10",
+        "description": "默认包裹宽度(cm)"
+      },
+      "high": {
+        "key": "high",
+        "strategy": "constant",
+        "value": "10",
+        "description": "默认包裹高度(cm)"
+      },
+      "length": {
+        "key": "length",
+        "strategy": "constant",
+        "value": "10",
+        "description": "默认包裹长度(cm)"
+      },
+      "sku_identifier_type": {
+        "key": "sku_identifier_type",
+        "strategy": "infer_from_identifier_code",
+        "description": "根据 identifier_code 自动推断 GTIN/EAN/UPC/ISBN/JAN"
+      }
+    },
+    "product_attributes": [],
+    "sales_attributes": [
+      {
+        "attr_id": "100000",
+        "attr_name": "Color",
+        "attr_value_id": "混发",
+        "attr_value_name": "混发"
+      }
+    ],
+    "sku_defaults": {
+      "mode": "single_default_combo",
+      "easyswitch": 1,
+      "identifier_type": {
+        "strategy": "infer_from_identifier_code"
+      }
+    }
+  },
+  "omitted_fields": [
+    {
+      "key": "attr_100443",
+      "label": "Característica",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100398",
+      "label": "Estilo",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100881",
+      "label": "Tejido",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100347",
+      "label": "Cantidad por paquete",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_101021",
+      "label": "Lugar",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100701",
+      "label": "Material",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100945",
+      "label": "Tipo de moqueta/alfombra/alfombrilla",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100401",
+      "label": "Instrucciones de lavado",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100957",
+      "label": "Personalización",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_100198",
+      "label": "Patrón",
+      "source": "product_attr",
+      "reason": "optional"
+    }
+  ],
+  "brand_rule": {
+    "mode": "user_required",
+    "default_brand_id": "",
+    "default_brand_name": "",
+    "choices": [
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7598190017986447121",
+        "is_t1_brand": false,
+        "name": "123test"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7480971507318425345",
+        "is_t1_brand": false,
+        "name": "TOPM"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7543492705696057105",
+        "is_t1_brand": false,
+        "name": "#aZTK"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7519880965704156945",
+        "is_t1_brand": false,
+        "name": "$ RUINS EVERYTHING"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7443768569667897144",
+        "is_t1_brand": false,
+        "name": "& EVER"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7594794729166882576",
+        "is_t1_brand": false,
+        "name": "&COLLAR"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7498247402982278928",
+        "is_t1_brand": false,
+        "name": "(ar) lenovo, (en) lenovo"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7507204964956604177",
+        "is_t1_brand": false,
+        "name": "(DIS)OBEDIENCE"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7559888131387016977",
+        "is_t1_brand": false,
+        "name": "+Fit"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7522394788000237329",
+        "is_t1_brand": false,
+        "name": "+Watt"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7601128812764170000",
+        "is_t1_brand": false,
+        "name": "- CLEAN RESERVE -"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7384672964979099398",
+        "is_t1_brand": false,
+        "name": "001 London"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7524287973907859216",
+        "is_t1_brand": false,
+        "name": "1 oneTop"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7196330502343771910",
+        "is_t1_brand": false,
+        "name": "1+,ONEPLUS"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7304467326123132677",
+        "is_t1_brand": false,
+        "name": "1-Der"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7329745899385800454",
+        "is_t1_brand": false,
+        "name": "100S"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7312454445625919238",
+        "is_t1_brand": false,
+        "name": "101 Dalmatians"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7032166460399257345",
+        "is_t1_brand": false,
+        "name": "109 pillow"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7407795974317393670",
+        "is_t1_brand": false,
+        "name": "120/Life"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7237045792154568454",
+        "is_t1_brand": false,
+        "name": "123 Treats"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7306701080170120966",
+        "is_t1_brand": false,
+        "name": "1234----"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7306769333458585349",
+        "is_t1_brand": false,
+        "name": "12GRABS"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7562877523776947984",
+        "is_t1_brand": false,
+        "name": "12NANGPAYA,12นางพญา"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7476468310860416769",
+        "is_t1_brand": false,
+        "name": "12Z"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7408243030316271366",
+        "is_t1_brand": false,
+        "name": "15 DAY GUT CLEANSE"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7480933027454224145",
+        "is_t1_brand": false,
+        "name": "17's HAIRCARE"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7537575090654037776",
+        "is_t1_brand": false,
+        "name": "180 the concept"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7335332101195417350",
+        "is_t1_brand": false,
+        "name": "1919 Chocolate"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7292726099111429894",
+        "is_t1_brand": false,
+        "name": "1990s"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7338323426869774085",
+        "is_t1_brand": false,
+        "name": "1Drat"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7253346314417620742",
+        "is_t1_brand": false,
+        "name": "1Hora"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7330015808696502022",
+        "is_t1_brand": false,
+        "name": "1neiSmartech"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7334758190757725957",
+        "is_t1_brand": false,
+        "name": "1PUTT"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7277061840562292485",
+        "is_t1_brand": false,
+        "name": "1ST LADY"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7396323141725325062",
+        "is_t1_brand": false,
+        "name": "1THRIVE"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7235720140220958470",
+        "is_t1_brand": false,
+        "name": "2 M SKIN"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7406303365535205126",
+        "is_t1_brand": false,
+        "name": "20240825"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7515422743152674576",
+        "is_t1_brand": false,
+        "name": "212 MAIN"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7475314712016717585",
+        "is_t1_brand": false,
+        "name": "24 HOUR COMFORT"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7330034531833300741",
+        "is_t1_brand": false,
+        "name": "27HH"
+      }
+    ]
+  },
+  "cert_rule": {
+    "required": [],
+    "all": [
+      {
+        "id": "8657871150357472516",
+        "name": "Warranty Policy",
+        "required": false,
+        "details": "Please enter a valid warranty policy."
+      },
+      {
+        "id": "8647625399212475591",
+        "name": "User manual",
+        "required": false,
+        "details": "Upload a user manual or instructions in the official local language.\n\nWhere there are multiple items sold as a part of a bundle, please clearly indicate which specific product the certification pertains to in the uploaded file or image."
+      }
+    ]
+  },
+  "sales_attr_rule": {
+    "mode": "single_default_combo",
+    "default_combo": [
+      {
+        "attr_id": "100000",
+        "attr_name": "Color",
+        "attr_value_id": "混发",
+        "attr_value_name": "混发"
+      }
+    ],
+    "attributes": [
+      {
+        "attr_id": "100000",
+        "name": "Color",
+        "default_value_id": "混发",
+        "default_value_name": "混发",
+        "source": "safe_text_default",
+        "options": []
+      }
+    ]
+  }
+}

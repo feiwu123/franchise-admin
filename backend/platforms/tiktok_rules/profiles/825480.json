@@ -1,0 +1,690 @@
+{
+  "cat_id": "825480",
+  "path": [
+    "Ordenadores y material de oficina",
+    "Componentes para ordenadores de sobremesa y portátiles",
+    "Ventiladores y disipadores"
+  ],
+  "path_text": "Ordenadores y material de oficina > Componentes para ordenadores de sobremesa y portátiles > Ventiladores y disipadores",
+  "supported_for_batch_v1": true,
+  "restricted_reasons": [],
+  "user_required_fields": [
+    {
+      "key": "cat_id",
+      "label": "类目ID",
+      "group": "base",
+      "required": true,
+      "description": "TikTok 末级类目 cat_id"
+    },
+    {
+      "key": "sku",
+      "label": "SKU",
+      "group": "base",
+      "required": true,
+      "description": "系统会同时映射到 goods_sn / sku_sn"
+    },
+    {
+      "key": "goods_name",
+      "label": "商品名称",
+      "group": "base",
+      "required": true,
+      "description": "用于商品标题，也可生成简述/详情默认值"
+    },
+    {
+      "key": "price",
+      "label": "售价",
+      "group": "base",
+      "required": true,
+      "description": "单规格或默认 SKU 售价"
+    },
+    {
+      "key": "stock",
+      "label": "库存",
+      "group": "base",
+      "required": true,
+      "description": "单规格或默认 SKU 库存"
+    },
+    {
+      "key": "identifier_code",
+      "label": "商品识别码",
+      "group": "base",
+      "required": true,
+      "description": "GTIN/EAN/UPC/ISBN/JAN 合规编码，系统可自动推断类型"
+    },
+    {
+      "key": "image_bind_key",
+      "label": "图片绑定键",
+      "group": "base",
+      "required": true,
+      "description": "通常与 SKU 一致，用于匹配压缩包中的图片"
+    },
+    {
+      "key": "attr_100107",
+      "label": "Tipo de garantía",
+      "group": "product_attr",
+      "required": true,
+      "source": "product_attr",
+      "attr_id": "100107",
+      "input_type": "enum",
+      "multiple": false,
+      "options": [
+        {
+          "value": "1000054",
+          "label": "Garantía del proveedor"
+        },
+        {
+          "value": "1000057",
+          "label": "Sin garantía"
+        },
+        {
+          "value": "1000055",
+          "label": "Garantía del fabricante"
+        },
+        {
+          "value": "1000056",
+          "label": "Garantía internacional"
+        }
+      ]
+    },
+    {
+      "key": "attr_102254",
+      "label": "Productos importados",
+      "group": "product_attr",
+      "required": true,
+      "source": "product_attr",
+      "attr_id": "102254",
+      "input_type": "enum",
+      "multiple": false,
+      "options": [
+        {
+          "value": "1000058",
+          "label": "Sí"
+        },
+        {
+          "value": "1000059",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "brand_id",
+      "label": "品牌",
+      "group": "brand",
+      "required": true,
+      "source": "brand",
+      "description": "类目未命中唯一默认品牌，请人工提供品牌 ID",
+      "options": [
+        {
+          "value": "7598190017986447121",
+          "label": "123test"
+        },
+        {
+          "value": "7480971507318425345",
+          "label": "TOPM"
+        },
+        {
+          "value": "7417026736480880390",
+          "label": "\"Forever Bath\""
+        },
+        {
+          "value": "7515378160230500097",
+          "label": "\"MACHETE\""
+        },
+        {
+          "value": "7111595400213071622",
+          "label": "#arjdbb"
+        },
+        {
+          "value": "7318282795423057669",
+          "label": "#STANLEYNESS"
+        },
+        {
+          "value": "7389895792448030469",
+          "label": "#Z. BEAUTY"
+        },
+        {
+          "value": "7316445536272451333",
+          "label": "&Hoygi"
+        },
+        {
+          "value": "7498247131355121409",
+          "label": "(ar) SAMSUNG, (en) SAMSUNG"
+        },
+        {
+          "value": "7568472155210434305",
+          "label": "(Trade mark without text)"
+        },
+        {
+          "value": "7288849819186251526",
+          "label": "(vi) VERA , hình, (vi) VERA"
+        },
+        {
+          "value": "7111296075067098885",
+          "label": "+ful"
+        },
+        {
+          "value": "7097524963137259270",
+          "label": "+WIS+"
+        },
+        {
+          "value": "7184773435841644293",
+          "label": "0850"
+        },
+        {
+          "value": "7260060037417092870",
+          "label": "0’CHEAL"
+        },
+        {
+          "value": "7306118812208809729",
+          "label": "10.deep"
+        },
+        {
+          "value": "7277884997192238853",
+          "label": "100 Thieves"
+        },
+        {
+          "value": "7218464995225372422",
+          "label": "100PLUS"
+        },
+        {
+          "value": "7496707033811814145",
+          "label": "106%"
+        },
+        {
+          "value": "7032166663000721153",
+          "label": "111skin"
+        },
+        {
+          "value": "7188183896347985669",
+          "label": "12 Star Signs"
+        },
+        {
+          "value": "7303771830770140934",
+          "label": "12th Tribe"
+        },
+        {
+          "value": "7307696894766073605",
+          "label": "137°C degrees"
+        },
+        {
+          "value": "7434851319506093879",
+          "label": "1400 BELOW"
+        },
+        {
+          "value": "7323565776559179526",
+          "label": "1440 Co."
+        },
+        {
+          "value": "7503903281895343888",
+          "label": "1790"
+        },
+        {
+          "value": "7258224394106111749",
+          "label": "17KM"
+        },
+        {
+          "value": "7032166986939631361",
+          "label": "17seven original"
+        },
+        {
+          "value": "7437122733771786039",
+          "label": "1800CEILING.COM"
+        },
+        {
+          "value": "7329877815288104709",
+          "label": "1928 Jewelry"
+        },
+        {
+          "value": "7083784672588826369",
+          "label": "1M"
+        },
+        {
+          "value": "7081649583176648449",
+          "label": "1Q"
+        },
+        {
+          "value": "7032165919094998785",
+          "label": "1ZPRESSO"
+        },
+        {
+          "value": "7582799769521751824",
+          "label": "1°EDO"
+        },
+        {
+          "value": "7573632819298092816",
+          "label": "2 WHEELS 1 LOVE"
+        },
+        {
+          "value": "7429274814328129285",
+          "label": "2-TEMP"
+        },
+        {
+          "value": "7309848845326763781",
+          "label": "20 Moments of Tooth"
+        },
+        {
+          "value": "7387649124348675845",
+          "label": "20DAYSKIN"
+        },
+        {
+          "value": "7237040518549899013",
+          "label": "21 Centimeters"
+        },
+        {
+          "value": "7237050646787016453",
+          "label": "221B Tactical"
+        }
+      ]
+    }
+  ],
+  "system_autofill": {
+    "common_fields": {
+      "goods_brief": {
+        "key": "goods_brief",
+        "strategy": "copy_goods_name",
+        "description": "默认复制 goods_name"
+      },
+      "goods_desc": {
+        "key": "goods_desc",
+        "strategy": "html_from_goods_name",
+        "description": "默认用 goods_name 生成简易 HTML 详情"
+      },
+      "weight": {
+        "key": "weight",
+        "strategy": "constant",
+        "value": "500",
+        "description": "默认包裹重量"
+      },
+      "unit": {
+        "key": "unit",
+        "strategy": "constant",
+        "value": "GRAM",
+        "description": "默认重量单位"
+      },
+      "wide": {
+        "key": "wide",
+        "strategy": "constant",
+        "value": "10",
+        "description": "默认包裹宽度(cm)"
+      },
+      "high": {
+        "key": "high",
+        "strategy": "constant",
+        "value": "10",
+        "description": "默认包裹高度(cm)"
+      },
+      "length": {
+        "key": "length",
+        "strategy": "constant",
+        "value": "10",
+        "description": "默认包裹长度(cm)"
+      },
+      "sku_identifier_type": {
+        "key": "sku_identifier_type",
+        "strategy": "infer_from_identifier_code",
+        "description": "根据 identifier_code 自动推断 GTIN/EAN/UPC/ISBN/JAN"
+      }
+    },
+    "product_attributes": [],
+    "sales_attributes": [
+      {
+        "attr_id": "100000",
+        "attr_name": "Color",
+        "attr_value_id": "混发",
+        "attr_value_name": "混发"
+      }
+    ],
+    "sku_defaults": {
+      "mode": "single_default_combo",
+      "easyswitch": 1,
+      "identifier_type": {
+        "strategy": "infer_from_identifier_code"
+      }
+    }
+  },
+  "omitted_fields": [
+    {
+      "key": "attr_100149",
+      "label": "País de origen",
+      "source": "product_attr",
+      "reason": "optional"
+    },
+    {
+      "key": "attr_101476",
+      "label": "Duración de la garantía",
+      "source": "product_attr",
+      "reason": "optional"
+    }
+  ],
+  "brand_rule": {
+    "mode": "user_required",
+    "default_brand_id": "",
+    "default_brand_name": "",
+    "choices": [
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7598190017986447121",
+        "is_t1_brand": false,
+        "name": "123test"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7480971507318425345",
+        "is_t1_brand": false,
+        "name": "TOPM"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7417026736480880390",
+        "is_t1_brand": false,
+        "name": "\"Forever Bath\""
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7515378160230500097",
+        "is_t1_brand": false,
+        "name": "\"MACHETE\""
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7111595400213071622",
+        "is_t1_brand": false,
+        "name": "#arjdbb"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7318282795423057669",
+        "is_t1_brand": false,
+        "name": "#STANLEYNESS"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7389895792448030469",
+        "is_t1_brand": false,
+        "name": "#Z. BEAUTY"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7316445536272451333",
+        "is_t1_brand": false,
+        "name": "&Hoygi"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7498247131355121409",
+        "is_t1_brand": false,
+        "name": "(ar) SAMSUNG, (en) SAMSUNG"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7568472155210434305",
+        "is_t1_brand": false,
+        "name": "(Trade mark without text)"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7288849819186251526",
+        "is_t1_brand": false,
+        "name": "(vi) VERA , hình, (vi) VERA"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7111296075067098885",
+        "is_t1_brand": false,
+        "name": "+ful"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7097524963137259270",
+        "is_t1_brand": false,
+        "name": "+WIS+"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7184773435841644293",
+        "is_t1_brand": false,
+        "name": "0850"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7260060037417092870",
+        "is_t1_brand": false,
+        "name": "0’CHEAL"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7306118812208809729",
+        "is_t1_brand": false,
+        "name": "10.deep"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7277884997192238853",
+        "is_t1_brand": false,
+        "name": "100 Thieves"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7218464995225372422",
+        "is_t1_brand": false,
+        "name": "100PLUS"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7496707033811814145",
+        "is_t1_brand": false,
+        "name": "106%"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7032166663000721153",
+        "is_t1_brand": false,
+        "name": "111skin"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7188183896347985669",
+        "is_t1_brand": false,
+        "name": "12 Star Signs"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7303771830770140934",
+        "is_t1_brand": false,
+        "name": "12th Tribe"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7307696894766073605",
+        "is_t1_brand": false,
+        "name": "137°C degrees"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7434851319506093879",
+        "is_t1_brand": false,
+        "name": "1400 BELOW"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7323565776559179526",
+        "is_t1_brand": false,
+        "name": "1440 Co."
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7503903281895343888",
+        "is_t1_brand": false,
+        "name": "1790"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7258224394106111749",
+        "is_t1_brand": false,
+        "name": "17KM"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7032166986939631361",
+        "is_t1_brand": false,
+        "name": "17seven original"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7437122733771786039",
+        "is_t1_brand": false,
+        "name": "1800CEILING.COM"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7329877815288104709",
+        "is_t1_brand": false,
+        "name": "1928 Jewelry"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7083784672588826369",
+        "is_t1_brand": false,
+        "name": "1M"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7081649583176648449",
+        "is_t1_brand": false,
+        "name": "1Q"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7032165919094998785",
+        "is_t1_brand": false,
+        "name": "1ZPRESSO"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7582799769521751824",
+        "is_t1_brand": false,
+        "name": "1°EDO"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7573632819298092816",
+        "is_t1_brand": false,
+        "name": "2 WHEELS 1 LOVE"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7429274814328129285",
+        "is_t1_brand": false,
+        "name": "2-TEMP"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7309848845326763781",
+        "is_t1_brand": false,
+        "name": "20 Moments of Tooth"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7387649124348675845",
+        "is_t1_brand": false,
+        "name": "20DAYSKIN"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7237040518549899013",
+        "is_t1_brand": false,
+        "name": "21 Centimeters"
+      },
+      {
+        "authorized_status": "UNAUTHORIEZD",
+        "brand_status": "AVAILABLE",
+        "id": "7237050646787016453",
+        "is_t1_brand": false,
+        "name": "221B Tactical"
+      }
+    ]
+  },
+  "cert_rule": {
+    "required": [],
+    "all": [
+      {
+        "id": "8657871150690784516",
+        "name": "NOM mark images",
+        "required": false,
+        "details": "Upload a clear PNG, JPG or PDF of the mark on the packaging, label, wrapper, or on each unit of the product. It should be clear, legible, and indelible, so that it remains visible until at least the product is purchased by the consumer."
+      },
+      {
+        "id": "8657871150357472516",
+        "name": "Warranty Policy",
+        "required": false,
+        "details": "Please enter a valid warranty policy."
+      },
+      {
+        "id": "8647625399212475591",
+        "name": "User manual",
+        "required": false,
+        "details": "Upload a user manual or instructions in the official local language.\n\nWhere there are multiple items sold as a part of a bundle, please clearly indicate which specific product the certification pertains to in the uploaded file or image."
+      }
+    ]
+  },
+  "sales_attr_rule": {
+    "mode": "single_default_combo",
+    "default_combo": [
+      {
+        "attr_id": "100000",
+        "attr_name": "Color",
+        "attr_value_id": "混发",
+        "attr_value_name": "混发"
+      }
+    ],
+    "attributes": [
+      {
+        "attr_id": "100000",
+        "name": "Color",
+        "default_value_id": "混发",
+        "default_value_name": "混发",
+        "source": "safe_text_default",
+        "options": []
+      }
+    ]
+  }
+}

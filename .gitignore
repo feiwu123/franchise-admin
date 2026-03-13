@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+.env
+venv/
+.venv/
+.pytest_cache/
+node_modules/
+*.tar
+*.tar.bak
+backend/mock_data/

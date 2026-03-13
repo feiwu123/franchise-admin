@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>加盟商后台 - TopM</title>
+  <link rel="stylesheet" href="./styles/tailwind.generated.css" />
+  <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css" />
+  <link href="./vendor/inter/inter.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/app.css" />
+  <style>
+    :root {
+      --topm-primary: 15 23 42;
+      --topm-accent: 59 130 246;
+      --topm-secondary: 99 102 241;
+      --topm-bglight: 248 250 252;
+      --topm-bg-grad: radial-gradient(900px circle at 16% 6%,
+          rgb(var(--topm-accent) / 0.1),
+          transparent 60%),
+        radial-gradient(900px circle at 85% 0%,
+          rgb(var(--topm-secondary) / 0.1),
+          transparent 60%);
+    }
+
+    body {
+      background-image: var(--topm-bg-grad);
+      background-attachment: fixed;
+      background-color: rgb(var(--topm-bglight));
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgb(var(--topm-accent) / 0.1) 0%, transparent 100%);
+      border-right: 3px solid rgb(var(--topm-accent));
+      color: rgb(var(--topm-accent));
+    }
+
+    .nav-item.active i {
+      color: rgb(var(--topm-accent));
+    }
+
+    .nav-section-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgb(148 163 184);
+      padding: 12px 16px 4px;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-enter {
+      animation: fadeSlideIn .35s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .table-row-hover {
+      border-left: 3px solid transparent;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .table-row-hover:hover {
+      border-left-color: rgb(var(--topm-accent));
+    }
+
+    .table-row-hover:hover td {
+      background-color: rgb(var(--topm-accent) / 0.03);
+    }
+
+    .stat-card {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .orders-row {
+      border-left: 3px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .orders-row:hover {
+      border-left-color: rgb(var(--topm-accent));
+      background-color: rgb(var(--topm-accent) / 0.04);
+    }
+
+    .orders-thead th {
+      color: rgb(71 85 105);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid rgb(226 232 240);
+      background: rgb(248 250 252);
+    }
+
+    .orders-row:hover td {
+      background-color: transparent;
+    }
+
+    .orders-row-even {
+      background-color: rgb(248 250 252 / 0.5);
+    }
+
+    @keyframes skeletonPulse {
+
+      0%,
+      100% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 0.8;
+      }
+    }
+
+    .orders-skeleton-bar {
+      background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+      border-radius: 6px;
+      animation: skeletonPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes selectedGlow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgb(var(--topm-accent) / 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 8px 2px rgb(var(--topm-accent) / 0.2);
+      }
+    }
+
+    .orders-selected-glow {
+      animation: selectedGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalOverlayIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal-animate-in {
+      animation: modalSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .modal-overlay-animate {
+      animation: modalOverlayIn 0.2s ease both;
+    }
+
+    .modal-header-order {
+      background: linear-gradient(135deg, rgb(239 246 255) 0%, rgb(219 234 254) 100%);
+      border-bottom: 1px solid rgb(191 219 254);
+    }
+
+    .modal-header-alibaba {
+      background: linear-gradient(135deg, rgb(255 247 237) 0%, rgb(254 243 199) 100%);
+      border-bottom: 1px solid rgb(253 230 138);
+    }
+
+    .modal-section-card {
+      background: linear-gradient(135deg, rgb(248 250 252) 0%, rgb(241 245 249) 100%);
+      border: 1px solid rgb(226 232 240);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .modal-money-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .modal-money-total {
+      background: linear-gradient(135deg, rgb(239 246 255) 0%, rgb(219 234 254) 100%);
+      border: 1px solid rgb(191 219 254);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .orders-actions-bar {
+      background: linear-gradient(180deg, rgb(248 250 252) 0%, rgb(241 245 249) 100%);
+      border-top: 1px solid rgb(226 232 240);
+    }
+
+    .orders-action-btn {
+      transition: all 0.15s ease;
+    }
+
+    .orders-action-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12);
+    }
+
+    .orders-action-btn:not(:disabled):active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* Product thumbnail */
+    .product-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgb(226 232 240);
+      background: rgb(248 250 252);
+    }
+
+    /* Upload platform tabs */
+    .platform-tab {
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .18s ease;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgb(100 116 139);
+    }
+
+    .platform-tab:hover {
+      background: rgb(248 250 252);
+    }
+
+    .platform-tab.active {
+      background: rgb(var(--topm-accent) / 0.08);
+      color: rgb(var(--topm-accent));
+      border-color: rgb(var(--topm-accent) / 0.2);
+    }
+
+    /* Step nav */
+    .step-indicator {
+      display: flex;
+      gap: 0;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgb(241 245 249);
+      color: rgb(148 163 184);
+      border: 2px solid rgb(226 232 240);
+      transition: all .2s ease;
+    }
+
+    .step-dot.active {
+      background: rgb(var(--topm-accent));
+      color: white;
+      border-color: rgb(var(--topm-accent));
+    }
+
+    .step-dot.done {
+      background: rgb(16 185 129);
+      color: white;
+      border-color: rgb(16 185 129);
+    }
+
+    .step-connector {
+      width: 32px;
+      height: 2px;
+      background: rgb(226 232 240);
+      align-self: center;
+      transition: background .2s ease;
+    }
+
+    .step-connector.done {
+      background: rgb(16 185 129);
+    }
+
+    .upload-step-panel {
+      display: none;
+    }
+
+    .upload-step-panel.active {
+      display: block;
+      animation: fadeSlideIn .3s both;
+    }
+
+    @keyframes skeletonPulse {
+
+      0%,
+      100% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 0.8;
+      }
+    }
+
+    .skeleton-bar {
+      background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+      border-radius: 6px;
+      animation: skeletonPulse 1.5s ease-in-out infinite;
+    }
+
+    @media (max-width: 768px) {
+      #sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        position: fixed;
+        z-index: 50;
+      }
+
+      #sidebar.open {
+        transform: translateX(0);
+      }
+    }
+
+
+    /* Upload page header gradient accent line */
+    [id$="-upload-wrap"]>div:first-child {
+      position: relative;
+    }
+
+    [id$="-upload-wrap"]>div:first-child::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 1.5rem;
+      right: 1.5rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgb(var(--topm-accent) / 0.15) 20%, rgb(var(--topm-accent) / 0.15) 80%, transparent);
+    }
+
+    /* Form section card hover lift */
+    [id$="-upload-wrap"] [id*="step"][id$="-panel"] {
+      transition: box-shadow 0.2s;
+    }
+
+    /* Navigation button bar separator */
+    [id$="-upload-wrap"] [id*="step"][id$="-panel"]>.step-nav-actions {
+      border-top: 1px solid rgb(241 245 249);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Step navigation bar gradient background */
+    .upload-step-nav {
+      background: linear-gradient(135deg, rgb(248 250 252) 0%, rgb(241 245 249 / 0.5) 100%);
+    }
+
+    /* Upload page header platform icon */
+    .upload-platform-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .upload-platform-icon.shein {
+      background: rgb(16 185 129 / 0.1);
+      color: rgb(5 150 105);
+    }
+
+    .upload-platform-icon.tiktok {
+      background: rgb(15 23 42 / 0.08);
+      color: rgb(15 23 42);
+    }
+
+    .upload-platform-icon.temu {
+      background: rgb(249 115 22 / 0.1);
+      color: rgb(234 88 12);
+    }
+
+    /* Rich text editor focus */
+    [contenteditable="true"]:focus {
+      border-color: rgb(var(--topm-accent));
+      box-shadow: 0 0 0 3px rgb(var(--topm-accent) / 0.12);
+      outline: none;
+    }
+
+    /* ============================================= */
+    /* Panel transition animations                   */
+    /* ============================================= */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-enter {
+      animation: fadeSlideIn .35s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    /* ============================================= */
+    /* Step button states                            */
+    /* ============================================= */
+    .step-btn-active {
+      border-color: rgb(var(--topm-accent)) !important;
+      background: rgb(var(--topm-accent) / 0.06) !important;
+      box-shadow: 0 0 0 3px rgb(var(--topm-accent) / 0.10);
+    }
+
+    .step-btn-active .step-dot {
+      background: rgb(var(--topm-accent)) !important;
+      color: #fff !important;
+      box-shadow: 0 0 0 4px rgb(var(--topm-accent) / 0.18);
+    }
+
+    .step-btn-done {
+      border-color: rgb(16 185 129 / 0.3) !important;
+      background: rgb(16 185 129 / 0.04) !important;
+    }
+
+    .step-btn-done .step-dot {
+      background: rgb(16 185 129 / 0.12) !important;
+      color: rgb(5 150 105) !important;
+    }
+
+    .step-btn-locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ============================================= */
+    /* List ⇄ Upload cross-fade                     */
+    /* ============================================= */
+    .view-fade {
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .view-fade-out {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    /* ============================================= */
+    /* Category Selector – Redesigned                */
+    /* ============================================= */
+
+    /* Slide-in animation for new category levels */
+    @keyframes catLevelSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .cat-level {
+      transition: all 0.2s ease;
+    }
+
+    /* Breadcrumb nav */
+    .cat-breadcrumb {
+      transition: all 0.2s ease;
+    }
+
+    .cat-crumb-lvl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgb(var(--topm-accent) / 0.12);
+      color: rgb(var(--topm-accent));
+      flex-shrink: 0;
+    }
+
+    .cat-crumb-active .cat-crumb-lvl {
+      background: rgb(var(--topm-accent));
+      color: #fff;
+    }
+
+    .cat-chevron {
+      transition: color 0.15s ease;
+    }
+
+    /* Category grid – responsive 2-column layout */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .cat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Category pill – card style */
+    .cat-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgb(226 232 240 / 0.8);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .cat-pill:hover {
+      border-color: rgb(var(--topm-accent) / 0.35);
+      background: rgb(var(--topm-accent) / 0.03);
+      box-shadow: 0 2px 8px rgb(var(--topm-accent) / 0.08);
+      transform: translateY(-1px);
+    }
+
+    .cat-pill:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: none;
+    }
+
+    /* Pill icon */
+    .cat-pill-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgb(241 245 249);
+      color: rgb(148 163 184);
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill-icon-leaf {
+      background: rgb(16 185 129 / 0.1);
+      color: rgb(16 185 129);
+    }
+
+    .cat-pill:hover .cat-pill-icon {
+      background: rgb(var(--topm-accent) / 0.1);
+      color: rgb(var(--topm-accent));
+    }
+
+    /* Pill text */
+    .cat-pill-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgb(30 41 59);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Pill arrow */
+    .cat-pill-arrow {
+      font-size: 9px;
+      color: rgb(203 213 225);
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill:hover .cat-pill-arrow {
+      color: rgb(var(--topm-accent) / 0.5);
+      transform: translateX(2px);
+    }
+
+    /* Active state */
+    .cat-pill-active {
+      border-color: rgb(var(--topm-accent)) !important;
+      background: rgb(var(--topm-accent) / 0.06) !important;
+      box-shadow: 0 0 0 2px rgb(var(--topm-accent) / 0.12);
+    }
+
+    .cat-pill-active .cat-pill-icon {
+      background: rgb(var(--topm-accent) / 0.15) !important;
+      color: rgb(var(--topm-accent)) !important;
+    }
+
+    .cat-pill-active .cat-pill-text {
+      color: rgb(var(--topm-accent));
+    }
+
+    .cat-pill-active .cat-pill-arrow {
+      color: rgb(var(--topm-accent) / 0.4) !important;
+    }
+
+    /* Leaf badge */
+    .cat-leaf-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgb(5 150 105);
+      background: rgb(16 185 129 / 0.08);
+      border: 1px solid rgb(16 185 129 / 0.15);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Search input */
+    .cat-search-wrap input:focus {
+      box-shadow: 0 0 0 3px rgb(var(--topm-accent) / 0.1);
+    }
+
+    /* Grid wrap */
+    .cat-grid-wrap {
+      transition: opacity 0.2s ease;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .cat-grid-wrap::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .cat-grid-wrap::-webkit-scrollbar-thumb {
+      background: rgb(203 213 225 / 0.5);
+      border-radius: 999px;
+    }
+
+    /* ============================================= */
+    /* Attribute card enhancements                   */
+    /* ============================================= */
+    [data-attr-card] {
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    [data-attr-card]:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgb(0 0 0 / 0.08);
+      border-color: rgb(var(--topm-accent) / 0.35) !important;
+    }
+
+    [data-attr-card]:active {
+      transform: scale(0.98);
+    }
+
+    .attr-card-done {
+      border-color: rgb(16 185 129 / 0.3) !important;
+    }
+
+    .attr-card-done:hover {
+      border-color: rgb(16 185 129 / 0.5) !important;
+    }
+
+    /* ============================================= */
+    /* Navigation button micro-interactions          */
+    /* ============================================= */
+    .btn-nav {
+      transition: all .15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-nav:active {
+      transform: scale(0.96);
+    }
+
+    .btn-nav-primary {
+      background: linear-gradient(135deg, rgb(var(--topm-accent)), rgb(var(--topm-accent) / 0.85));
+      box-shadow: 0 4px 14px rgb(var(--topm-accent) / 0.3);
+    }
+
+    .btn-nav-primary:hover {
+      box-shadow: 0 6px 20px rgb(var(--topm-accent) / 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Submit button glow effect */
+    .btn-submit {
+      background: linear-gradient(135deg, rgb(var(--topm-accent)), rgb(59 130 246));
+      box-shadow: 0 6px 20px rgb(var(--topm-accent) / 0.35);
+      transition: all .2s ease;
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 8px 30px rgb(var(--topm-accent) / 0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.97);
+    }
+
+    /* ============================================= */
+    /* Template form / TEMU attribute form cards      */
+    /* ============================================= */
+    .temu-attr-card {
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .temu-attr-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+    }
+
+    /* Scrollbar for category panels */
+    .cat-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .cat-scroll::-webkit-scrollbar-thumb {
+      background: rgb(var(--topm-accent) / 0.2);
+      border-radius: 2px;
+    }
+
+    .cat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* ============================================= */
+    /* Export Progress Bar – Animated                */
+    /* ============================================= */
+  </style>
+</head>
+
+<body data-page="dashboard" class="font-sans text-slate-700 antialiased">
+
+  <div class="flex min-h-screen">
+
+    <!-- ─── Sidebar ─── -->
+    <aside id="sidebar"
+      class="w-60 flex-shrink-0 bg-white/80 backdrop-blur-lg border-r border-slate-200/60 flex flex-col">
+
+      <!-- Brand -->
+      <div class="px-5 py-5 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-extrabold text-sm">
+            T</div>
+          <div>
+            <div class="font-extrabold text-slate-900 tracking-tight text-sm">TOPM Franchise</div>
+            <div class="text-[11px] text-slate-400 font-medium">加盟商后台</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 py-2 overflow-y-auto">
+
+        <div class="nav-section-title">概览</div>
+        <div class="space-y-0.5 px-2">
+          <a href="#overview" data-nav="overview"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-chart-pie w-5 text-center text-slate-400"></i><span>总览</span>
+          </a>
+          <a href="#statistics" data-nav="statistics"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-chart-bar w-5 text-center text-slate-400"></i><span>销售统计</span>
+          </a>
+        </div>
+
+        <div class="nav-section-title">订单</div>
+        <div class="space-y-0.5 px-2">
+          <a href="#orders" data-nav="orders"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-shopping-cart w-5 text-center text-slate-400"></i><span>订单管理</span>
+          </a>
+          <a href="#refunds" data-nav="refunds"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-undo-alt w-5 text-center text-slate-400"></i><span>退款管理</span>
+          </a>
+        </div>
+
+        <div class="nav-section-title">商品</div>
+        <div class="space-y-0.5 px-2">
+          <a href="#upload-shein" data-nav="upload-shein"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-bag-shopping w-5 text-center text-slate-400"></i><span>Shein</span>
+          </a>
+          <a href="#upload-tiktok" data-nav="upload-tiktok"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fab fa-tiktok w-5 text-center text-slate-400"></i><span>TikTok</span>
+          </a>
+          <a href="#upload-temu" data-nav="upload-temu"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-store w-5 text-center text-slate-400"></i><span>TEMU</span>
+          </a>
+          <a href="#main-products" data-nav="main-products"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-arrow-right-arrow-left w-5 text-center text-slate-400"></i><span>主站商品</span>
+          </a>
+          <a href="#review" data-nav="review"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-clipboard-check w-5 text-center text-slate-400"></i><span>商品审核</span>
+          </a>
+        </div>
+
+        <div class="nav-section-title">仓库</div>
+        <div class="space-y-0.5 px-2">
+          <a href="#warehouse" data-nav="warehouse"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-warehouse w-5 text-center text-slate-400"></i><span>仓库管理</span>
+          </a>
+        </div>
+
+        <div class="nav-section-title">客户</div>
+        <div class="space-y-0.5 px-2">
+          <a href="#customers" data-nav="customers"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-users w-5 text-center text-slate-400"></i><span>客户管理</span>
+          </a>
+        </div>
+
+        <div class="nav-section-title">设置</div>
+        <div class="space-y-0.5 px-2">
+          <a href="#profile" data-nav="profile"
+            class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 cursor-pointer transition-colors">
+            <i class="fas fa-user-circle w-5 text-center text-slate-400"></i><span>账户信息</span>
+          </a>
+        </div>
+
+      </nav>
+
+      <!-- User card & Logout -->
+      <div class="px-4 py-4 border-t border-slate-100">
+        <div class="flex items-center gap-3 mb-3">
+          <div
+            class="w-8 h-8 rounded-full bg-gradient-to-br from-accent/20 to-secondary/20 flex items-center justify-center">
+            <i class="fas fa-user text-accent text-xs"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="profile-name" class="text-xs font-bold text-slate-800 truncate">-</div>
+            <div id="profile-id" class="text-[10px] text-slate-400 truncate">ID: -</div>
+          </div>
+        </div>
+        <button id="dash-logout"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors">
+          <i class="fas fa-sign-out-alt"></i> 退出登录
+        </button>
+      </div>
+    </aside>
+
+    <!-- ─── Main Content ─── -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top bar -->
+      <header
+        class="h-14 flex items-center justify-between px-6 border-b border-slate-200/60 bg-white/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" class="md:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100">
+            <i class="fas fa-bars text-slate-500"></i>
+          </button>
+          <h1 id="page-title" class="text-base font-extrabold text-slate-800 tracking-tight">总览</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400 hidden sm:inline" id="header-user">-</span>
+        </div>
+      </header>
+
+      <!-- Content panels -->
+      <div class="flex-1 overflow-y-auto">
+
+        <!-- ── Overview Panel ── -->
+        <div id="view-overview" class="p-6 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="stat-card bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">本月订单</span>
+                <div class="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center"><i
+                    class="fas fa-shopping-bag text-blue-500 text-sm"></i></div>
+              </div>
+              <div id="stat-month-orders" class="text-2xl font-extrabold text-slate-800">-</div>
+              <div class="text-[11px] text-slate-400 mt-1">本月累计订单数</div>
+            </div>
+            <div class="stat-card bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">本月收入</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center"><i
+                    class="fas fa-dollar-sign text-emerald-500 text-sm"></i></div>
+              </div>
+              <div id="stat-month-revenue" class="text-2xl font-extrabold text-slate-800">-</div>
+              <div class="text-[11px] text-slate-400 mt-1">本月累计收入</div>
+            </div>
+            <div class="stat-card bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">待处理</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center"><i
+                    class="fas fa-clock text-amber-500 text-sm"></i></div>
+              </div>
+              <div id="stat-pending" class="text-2xl font-extrabold text-slate-800">-</div>
+              <div class="text-[11px] text-slate-400 mt-1">待处理订单</div>
+            </div>
+            <div class="stat-card bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">商品总数</span>
+                <div class="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center"><i
+                    class="fas fa-boxes-stacked text-violet-500 text-sm"></i></div>
+              </div>
+              <div id="stat-products" class="text-2xl font-extrabold text-slate-800">-</div>
+              <div class="text-[11px] text-slate-400 mt-1">在架商品数量</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5">
+              <div class="flex items-center gap-2 mb-4"><i class="fas fa-chart-line text-accent text-sm"></i><span
+                  class="text-xs font-bold text-slate-500 uppercase tracking-wide">累计概况</span></div>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">总订单数</span><span
+                    id="stat-total-orders" class="text-sm font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">总收入</span><span
+                    id="stat-total-revenue" class="text-sm font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">已发货</span><span
+                    id="stat-shipped" class="text-sm font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">已完成</span><span
+                    id="stat-delivered" class="text-sm font-bold text-slate-800">-</span></div>
+              </div>
+            </div>
+            <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5">
+              <div class="flex items-center gap-2 mb-4"><i class="fas fa-id-card text-accent text-sm"></i><span
+                  class="text-xs font-bold text-slate-500 uppercase tracking-wide">加盟信息</span></div>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">加盟商名称</span><span
+                    id="overview-name" class="text-sm font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">所属区域</span><span
+                    id="overview-region" class="text-sm font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">账号</span><span
+                    id="overview-user" class="text-sm font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">到期日期</span><span
+                    id="overview-expire" class="text-sm font-bold text-slate-800">-</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Statistics Panel ── -->
+        <div id="view-statistics" class="p-6 hidden">
+          <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-6">
+            <div class="flex items-center gap-2 mb-5"><i class="fas fa-chart-bar text-accent"></i><span
+                class="text-sm font-extrabold text-slate-800">销售统计</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div class="border border-slate-200/60 rounded-xl p-4">
+                <div class="text-xs text-slate-400 font-bold mb-1">总销售额</div>
+                <div id="stats-total-sales" class="text-xl font-extrabold text-slate-800">-</div>
+              </div>
+              <div class="border border-slate-200/60 rounded-xl p-4">
+                <div class="text-xs text-slate-400 font-bold mb-1">客户充值总额</div>
+                <div id="stats-total-recharge" class="text-xl font-extrabold text-slate-800">-</div>
+              </div>
+              <div class="border border-slate-200/60 rounded-xl p-4">
+                <div class="text-xs text-slate-400 font-bold mb-1">总出单量</div>
+                <div id="stats-total-orders-count" class="text-xl font-extrabold text-slate-800">-</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Top customers -->
+              <div>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">下单最多客户 Top 5
+                </h3>
+                <div id="stats-top-customers" class="space-y-2">
+                  <div class="skeleton-bar h-8 w-full"></div>
+                  <div class="skeleton-bar h-8 w-full"></div>
+                  <div class="skeleton-bar h-8 w-3/4"></div>
+                </div>
+              </div>
+              <!-- Hot products -->
+              <div>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">热销商品 Top 5
+                </h3>
+                <div id="stats-hot-products" class="space-y-2">
+                  <div class="skeleton-bar h-8 w-full"></div>
+                  <div class="skeleton-bar h-8 w-full"></div>
+                  <div class="skeleton-bar h-8 w-3/4"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Orders Panel ── -->
+        <div id="view-orders" class="p-6 hidden">
+          <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-50">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-[220px]">
+                  <i
+                    class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] pointer-events-none"></i>
+                  <input id="orders-keywords"
+                    class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all"
+                    placeholder="搜索订单号 / 订单ID / 商品SKU / 客户名" />
+                </div>
+                <select id="orders-merge"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white hover:border-slate-300 transition-colors">
+                  <option value="0">合并：全部</option>
+                  <option value="1">合并：是</option>
+                  <option value="2">合并：否</option>
+                </select>
+                <select id="orders-composite-status"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white hover:border-slate-300 transition-colors">
+                  <option value="">订单状态：全部</option>
+                  <option value="1213">1213 全部(包括未支付)</option>
+                  <option value="0">0 Unconfirmed</option>
+                  <option value="100">100 Await pay</option>
+                  <option value="101">101 Await ship</option>
+                  <option value="102">102 Finished</option>
+                  <option value="1">1 Payment</option>
+                  <option value="2">2 Returned</option>
+                  <option value="3">3 Invalid</option>
+                  <option value="4">4 Returned</option>
+                  <option value="6">6 Partial shipment</option>
+                </select>
+                <select id="orders-alibaba-status"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white hover:border-slate-300 transition-colors">
+                  <option value="">阿里状态：全部</option>
+                  <option value="unpay">未支付(unpay)</option>
+                </select>
+                <button id="orders-refresh" type="button"
+                  class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accent/90 shadow-md shadow-accent/20 transition-all active:scale-95">
+                  <i class="fas fa-search mr-1.5"></i>搜索
+                </button>
+              </div>
+            </div>
+
+            <div class="orders-actions-bar px-6 py-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">批量操作</span>
+                <button id="orders-export-settlement" type="button"
+                  class="orders-action-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-md shadow-emerald-200/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="导出结算">
+                  <i class="fas fa-file-invoice-dollar mr-1"></i>导出结算
+                </button>
+                <button id="orders-export-picking" type="button"
+                  class="orders-action-btn px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 shadow-md shadow-sky-200/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="导出拣货单">
+                  <i class="fas fa-list-check mr-1"></i>拣货单导出
+                </button>
+                <button id="orders-print-all-pdf" type="button"
+                  class="orders-action-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-md shadow-indigo-200/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="合并面单">
+                  <i class="fas fa-file-pdf mr-1"></i>合并面单
+                </button>
+                <button id="orders-alibaba-all-pay" type="button"
+                  class="orders-action-btn hidden px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 shadow-md shadow-amber-200/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="阿里合并支付">
+                  <i class="fas fa-credit-card mr-1"></i>阿里合并支付
+                </button>
+                <button id="orders-export-ali-push-failed" type="button"
+                  class="orders-action-btn hidden px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 shadow-md shadow-rose-200/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="导出推送失败订单（阿里订单编号未推送成功）">
+                  <i class="fas fa-triangle-exclamation mr-1"></i>导出推送失败订单
+                </button>
+              </div>
+            </div>
+
+            <div id="orders-error-wrap" class="hidden px-6 pt-4">
+              <div id="orders-error"
+                class="hidden text-xs bg-rose-50 border border-rose-100 text-rose-600 px-3 py-2 rounded-lg"></div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse" style="min-width:900px">
+                <thead>
+                  <tr class="orders-thead">
+                    <th class="px-3 py-3 w-8">
+                      <input id="orders-select-all" type="checkbox"
+                        class="h-4 w-4 rounded border-slate-300 text-accent focus:ring-accent" aria-label="全选订单"
+                        title="全选/取消全选" />
+                    </th>
+                    <th class="px-4 py-3 whitespace-nowrap" style="min-width:180px">订单号 / 时间</th>
+                    <th class="px-3 py-3 whitespace-nowrap" style="min-width:60px">合并</th>
+                    <th class="px-4 py-3" style="min-width:200px;max-width:280px">商品</th>
+                    <th class="px-3 py-3 whitespace-nowrap" style="min-width:110px">状态</th>
+                    <th class="px-3 py-3 whitespace-nowrap" style="min-width:110px">金额</th>
+                    <th class="px-3 py-3 whitespace-nowrap" style="min-width:130px">物流 / 阿里单号</th>
+                    <th id="orders-ali-th" class="px-3 py-3 hidden" style="display:none"></th>
+                    <th id="orders-ali-status-th" class="px-3 py-3 hidden" hidden style="display:none"></th>
+                    <th class="px-3 py-3 whitespace-nowrap text-right" style="min-width:120px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody" class="text-sm text-slate-600">
+                  <tr class="table-row-hover transition">
+                    <td class="px-6 py-6 text-center text-xs text-slate-400" colspan="8">
+                      加载中...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              class="px-6 py-4 border-t border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span id="orders-summary" class="text-xs text-slate-400">-</span>
+              <div class="flex items-center gap-3 justify-end">
+                <button id="orders-prev" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  上一页
+                </button>
+                <div id="orders-page" class="text-xs text-slate-500">-</div>
+                <div class="flex items-center gap-2">
+                  <input id="orders-page-input" type="number" min="1" step="1"
+                    class="w-[90px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="页码" />
+                  <button id="orders-page-go" type="button"
+                    class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">
+                    跳转
+                  </button>
+                </div>
+                <button id="orders-next" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  下一页
+                </button>
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-100">
+                  <span class="text-xs text-slate-400 whitespace-nowrap">每页</span>
+                  <input id="orders-size" type="number" min="1" step="1" value="15"
+                    class="w-[100px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="条数" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Refunds Panel ── -->
+        <div id="view-refunds" class="p-6 hidden">
+          <!-- Refund Summary Cards -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+            <div
+              class="bg-white rounded-2xl shadow-soft border border-slate-100 p-5 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div
+                class="absolute -right-3 -top-3 w-16 h-16 rounded-full bg-amber-50 opacity-60 group-hover:scale-110 transition-transform">
+              </div>
+              <div class="relative">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div
+                    class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-clock text-sm"></i>
+                  </div>
+                  <span class="text-xs text-slate-400 font-bold tracking-wide">待处理退款</span>
+                </div>
+                <div id="refund-stat-pending" class="text-2xl font-extrabold text-slate-800 ml-0.5">0</div>
+                <div class="text-[10px] text-amber-500 font-semibold mt-1 ml-0.5">需要您处理</div>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-2xl shadow-soft border border-slate-100 p-5 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div
+                class="absolute -right-3 -top-3 w-16 h-16 rounded-full bg-emerald-50 opacity-60 group-hover:scale-110 transition-transform">
+              </div>
+              <div class="relative">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div
+                    class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-check-circle text-sm"></i>
+                  </div>
+                  <span class="text-xs text-slate-400 font-bold tracking-wide">已退款</span>
+                </div>
+                <div id="refund-stat-completed" class="text-2xl font-extrabold text-slate-800 ml-0.5">0</div>
+                <div class="text-[10px] text-emerald-500 font-semibold mt-1 ml-0.5">退款完成</div>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-2xl shadow-soft border border-slate-100 p-5 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div
+                class="absolute -right-3 -top-3 w-16 h-16 rounded-full bg-red-50 opacity-60 group-hover:scale-110 transition-transform">
+              </div>
+              <div class="relative">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-8 h-8 rounded-xl bg-red-50 text-red-400 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-times-circle text-sm"></i>
+                  </div>
+                  <span class="text-xs text-slate-400 font-bold tracking-wide">已拒绝</span>
+                </div>
+                <div id="refund-stat-rejected" class="text-2xl font-extrabold text-slate-800 ml-0.5">0</div>
+                <div class="text-[10px] text-red-400 font-semibold mt-1 ml-0.5">已驳回</div>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-2xl shadow-soft border border-slate-100 p-5 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div
+                class="absolute -right-3 -top-3 w-16 h-16 rounded-full bg-blue-50 opacity-60 group-hover:scale-110 transition-transform">
+              </div>
+              <div class="relative">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div
+                    class="w-8 h-8 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-coins text-sm"></i>
+                  </div>
+                  <span class="text-xs text-slate-400 font-bold tracking-wide">退款总额</span>
+                </div>
+                <div id="refund-stat-total" class="text-2xl font-extrabold text-red-500 ml-0.5">¥0.00</div>
+                <div class="text-[10px] text-slate-400 font-semibold mt-1 ml-0.5">已完成退款金额</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Refund Table Card -->
+          <div class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <!-- Toolbar Row 1: Title + Badge -->
+            <div
+              class="px-6 py-4 border-b border-slate-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+                  <i class="fas fa-undo-alt text-sm"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">退款管理</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">查看和处理退款申请</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="refund-export-btn"
+                  class="text-xs font-bold text-slate-500 border border-slate-200 bg-white rounded-xl px-3.5 py-2 hover:bg-slate-50 transition flex items-center gap-1.5">
+                  <i class="fas fa-file-export text-[10px]"></i>导出退款
+                </button>
+              </div>
+            </div>
+            <!-- Toolbar Row 2: Filters -->
+            <div class="px-6 py-3 bg-slate-50/50 border-b border-slate-100 flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[200px] max-w-xs">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-xs"></i>
+                <input type="text" id="refund-keyword"
+                  class="w-full text-xs border border-slate-200 rounded-xl pl-8 pr-3 py-2 bg-white outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
+                  placeholder="搜索退款单号 / 客户名 / 订单号...">
+              </div>
+              <select id="refund-status-filter"
+                class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-600 font-semibold outline-none focus:border-blue-400 transition cursor-pointer">
+                <option value="">全部状态</option>
+                <option value="pending_refund">⏳ 待处理</option>
+                <option value="refunded">✅ 已退款</option>
+                <option value="rejected_refund">❌ 已拒绝</option>
+              </select>
+              <button id="refund-search-btn"
+                class="text-xs bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-xl font-bold hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1.5">
+                <i class="fas fa-search text-[10px]"></i>搜索
+              </button>
+              <button id="refund-reset-btn"
+                class="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-2 transition">
+                <i class="fas fa-redo text-[10px] mr-1"></i>重置
+              </button>
+            </div>
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="orders-thead">
+                    <th class="px-5 py-3 text-left" style="min-width:180px">退款单号/商品</th>
+                    <th class="px-5 py-3 text-left" style="min-width:120px">关联订单</th>
+                    <th class="px-5 py-3 text-left" style="min-width:70px">客户</th>
+                    <th class="px-5 py-3 text-left" style="min-width:120px">商品</th>
+                    <th class="px-5 py-3 text-right" style="min-width:90px">退款金额</th>
+                    <th class="px-5 py-3 text-center" style="min-width:80px">退款类型</th>
+                    <th class="px-5 py-3 text-left" style="min-width:130px">退款原因</th>
+                    <th class="px-5 py-3 text-center" style="min-width:80px">状态</th>
+                    <th class="px-5 py-3 text-left" style="min-width:140px">申请时间</th>
+                    <th class="px-5 py-3 text-center" style="min-width:100px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="refunds-tbody">
+                  <tr>
+                    <td colspan="10" class="px-5 py-12 text-center text-slate-400 text-sm"><i
+                        class="fas fa-spinner fa-spin mr-2"></i>加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Footer with summary + pagination -->
+            <div class="px-6 py-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+              <span id="refund-summary" class="text-xs text-slate-400 font-medium"></span>
+              <div class="flex items-center gap-1">
+                <button id="refund-prev-page"
+                  class="text-xs text-slate-400 hover:text-slate-600 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-50 transition disabled:opacity-40"
+                  disabled>
+                  <i class="fas fa-chevron-left text-[9px]"></i>
+                </button>
+                <span class="text-xs text-slate-500 font-semibold px-2">第 <span id="refund-page-num">1</span> 页</span>
+                <button id="refund-next-page"
+                  class="text-xs text-slate-400 hover:text-slate-600 border border-slate-200 rounded-lg px-2.5 py-1 hover:bg-slate-50 transition disabled:opacity-40"
+                  disabled>
+                  <i class="fas fa-chevron-right text-[9px]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Refund Detail Side Panel (hidden by default) -->
+          <div id="refund-detail-panel" class="hidden mt-4">
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-50 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center">
+                    <i class="fas fa-file-invoice text-sm"></i>
+                  </div>
+                  <div>
+                    <span class="text-sm font-extrabold text-slate-800">退款详情</span>
+                    <span id="refund-detail-id" class="text-xs font-mono text-slate-400 ml-2"></span>
+                  </div>
+                </div>
+                <button id="refund-detail-close"
+                  class="text-xs text-slate-400 hover:text-red-500 font-bold border border-slate-200 rounded-lg px-3 py-1.5 hover:border-red-200 hover:bg-red-50 transition">
+                  <i class="fas fa-times mr-1"></i>关闭
+                </button>
+              </div>
+              <div id="refund-detail-body" class="p-6 space-y-4"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TikTok Upload Panel ── -->
+        <section id="view-upload-tiktok" class="space-y-6 hidden">
+          <div id="tiktok-list-wrap" class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <div
+              class="px-6 py-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm" style="background:linear-gradient(135deg,#1e293b,#020617);color:#fff">
+                  <i class="fab fa-tiktok" style="font-size:14px"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">TikTok 商品</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">管理 TikTok 平台商品列表</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] pointer-events-none"></i>
+                  <input id="tiktok-goods-keywords"
+                    class="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs bg-white w-64"
+                    placeholder="搜索：货号/ID/名称" />
+                </div>
+                <button id="tiktok-goods-refresh" type="button"
+                  class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-md transition-all">
+                  <i class="fas fa-magnifying-glass mr-1"></i>搜索
+                </button>
+                <button id="tiktok-go-upload" type="button"
+                  class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90 shadow-md shadow-accent/20 transition-all"
+                  title="前往 TikTok 商品上传">
+                  <i class="fas fa-cloud-arrow-up mr-1"></i>商品上传
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100 bg-slate-50/50">
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:100px">商品ID</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:240px">商品信息</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:120px">SKU</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:90px">在售状态</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:90px">审核状态</th>
+                    <th class="px-6 py-3 whitespace-nowrap text-right" style="min-width:80px">售价</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:130px">录入时间</th>
+                    <th class="px-6 py-3 whitespace-nowrap text-right" style="min-width:120px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="tiktok-goods-tbody" class="text-sm text-slate-600">
+                  <tr class="table-row-hover transition">
+                    <td class="px-6 py-6 text-center text-xs text-slate-400" colspan="8">
+                      <i class="fas fa-circle-notch fa-spin mr-2"></i>加载中...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              class="px-6 py-4 border-t border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span id="tiktok-goods-summary" class="text-xs text-slate-400">-</span>
+              <div class="flex items-center gap-3 justify-end">
+                <button id="tiktok-goods-prev" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  上一页
+                </button>
+                <div id="tiktok-goods-page" class="text-xs text-slate-500">-</div>
+                <div class="flex items-center gap-2">
+                  <input id="tiktok-goods-page-input" type="number" min="1" step="1"
+                    class="w-[90px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="页码" />
+                  <button id="tiktok-goods-page-go" type="button"
+                    class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">
+                    跳转
+                  </button>
+                </div>
+                <button id="tiktok-goods-next" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  下一页
+                </button>
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-100">
+                  <span class="text-xs text-slate-400 whitespace-nowrap">每页</span>
+                  <input id="tiktok-goods-size" type="number" min="1" step="1" value="15"
+                    class="w-[100px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="条数" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TikTok upload -->
+          <div id="tiktok-upload-wrap"
+            class="hidden bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <div
+              class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="upload-platform-icon tiktok">
+                  <i class="fab fa-tiktok"></i>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-base font-black text-slate-900 truncate">TikTok &#x5546;&#x54C1;&#x4E0A;&#x4F20;</h2>
+                  <div id="tiktok-upload-mode-hint" class="text-xs text-slate-400 mt-0.5">
+                    &#x6309;&#x6B65;&#x9AA4;&#x586B;&#x5199;&#xFF1A;&#x7C7B;&#x76EE; &#x2192;
+                    &#x6A21;&#x677F;&#x5C5E;&#x6027; &#x2192; &#x4E0A;&#x4F20;&#x56FE;&#x7247; &#x2192;
+                    &#x5546;&#x54C1;&#x63CF;&#x8FF0; &#x2192; &#x65B0;&#x589E;&#x5546;&#x54C1;</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="tiktok-back-to-list" type="button"
+                  class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                  <i class="fas fa-arrow-left mr-1"></i>&#x8FD4;&#x56DE;&#x5217;&#x8868;
+                </button>
+                <button id="tiktok-reset" type="button"
+                  class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                  <i class="fas fa-rotate-left mr-1"></i>&#x91CD;&#x7F6E;
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-black text-slate-600 flex items-center gap-2">
+                      <i class="fas fa-layer-group text-slate-500"></i>
+                      <span>上传模式</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1">
+                      单个上传走步骤流；批量上传使用 Excel + 图片 ZIP，按类目规则自动补齐可安全默认的字段。
+                    </div>
+                  </div>
+                  <div class="inline-flex rounded-2xl bg-white border border-slate-200 p-1 self-start">
+                    <button id="tiktok-create-mode-single" type="button"
+                      class="px-3 py-2 rounded-2xl text-xs font-black bg-white border border-slate-200 text-slate-800">
+                      单个上传
+                    </button>
+                    <button id="tiktok-create-mode-batch" type="button"
+                      class="px-3 py-2 rounded-2xl text-xs font-black text-slate-600 hover:text-slate-800">
+                      批量上传
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tiktok-batch-panel" class="hidden rounded-2xl border border-slate-100 bg-white p-5 space-y-4">
+                <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-black text-slate-800 flex items-center gap-2">
+                      <i class="fas fa-file-excel text-emerald-600"></i>
+                      批量上品（Excel）
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1 leading-5">
+                      v1 规则：Excel 至少提供 `cat_id / sku / goods_name / price / stock / identifier_code / image_bind_key`，图片
+                      ZIP
+                      支持按 SKU 文件夹或文件名前缀自动匹配。
+                    </div>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2 w-full xl:w-auto">
+                    <input id="tiktok-batch-contract-cat-ids"
+                      class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white min-w-[260px]"
+                      placeholder="可选：类目ID，多个逗号分隔" />
+                    <button id="tiktok-batch-template-download" type="button"
+                      class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
+                      <i class="fas fa-file-arrow-down mr-1"></i>下载 Excel 模板
+                    </button>
+                    <button id="tiktok-batch-contract-load" type="button"
+                      class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
+                      <i class="fas fa-table-columns mr-1"></i>生成字段约定
+                    </button>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-violet-100 bg-violet-50/60 p-4 space-y-3">
+                  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-black text-slate-700 flex items-center gap-2">
+                        <i class="fas fa-sitemap text-violet-500"></i>
+                        类目规则扫描已独立管理
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-1 leading-5">
+                        扫描类目路径、模板属性、销售属性、实时日志与停止控制，已迁移到独立视图，避免和批量上品操作混在一起。
+                      </div>
+                    </div>
+                    <a href="#tiktok-rules"
+                      class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
+                      <i class="fas fa-arrow-up-right-from-square mr-1"></i>打开扫描管理
+                    </a>
+                  </div>
+                </div>
+
+                <div id="tiktok-batch-contract-summary"
+                  class="text-[11px] text-slate-500 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+                  可先输入类目ID生成字段约定，也可先上传 Excel，系统会按文件中的类目自动汇总约定。
+                </div>
+                <div id="tiktok-batch-contract-fields"
+                  class="hidden rounded-2xl border border-slate-100 bg-slate-50/70 p-4"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 space-y-3">
+                    <div class="text-xs font-black text-slate-700 flex items-center gap-2">
+                      <i class="fas fa-file-arrow-up text-slate-500"></i>
+                      Excel 文件
+                    </div>
+                    <div class="text-[11px] text-slate-400">仅支持 `.xlsx`，首行为表头。</div>
+                    <input id="tiktok-batch-excel" type="file"
+                      accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden" />
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <button id="tiktok-batch-select-excel" type="button"
+                        class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
+                        <i class="fas fa-upload mr-1"></i>选择 Excel
+                      </button>
+                      <div id="tiktok-batch-excel-name"
+                        class="flex-1 min-w-0 text-[11px] text-slate-500 truncate px-3 py-2 rounded-xl bg-white border border-slate-100">
+                        未选择 Excel
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 space-y-3">
+                    <div class="text-xs font-black text-slate-700 flex items-center gap-2">
+                      <i class="fas fa-file-zipper text-slate-500"></i>
+                      图片压缩包
+                    </div>
+                    <div class="text-[11px] text-slate-400">支持 `.zip`；可按 `SKU001/main.jpg` 或 `SKU001-1.jpg` 命名。</div>
+                    <input id="tiktok-batch-images-zip" type="file" accept=".zip,application/zip" class="hidden" />
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <button id="tiktok-batch-select-images-zip" type="button"
+                        class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
+                        <i class="fas fa-images mr-1"></i>选择 ZIP
+                      </button>
+                      <div id="tiktok-batch-images-zip-name"
+                        class="flex-1 min-w-0 text-[11px] text-slate-500 truncate px-3 py-2 rounded-xl bg-white border border-slate-100">
+                        未选择 ZIP
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 space-y-3">
+                  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-black text-slate-700">校验与执行</div>
+                      <div class="text-[11px] text-slate-400 mt-1">建议先校验，再开始批量上品。当前默认是演练模式，不会真正创建商品。</div>
+                      <div class="mt-3 space-y-2">
+                        <label class="inline-flex items-start gap-2 text-xs text-slate-600">
+                          <input id="tiktok-batch-dry-run" type="checkbox" checked
+                            class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                          <span><span class="font-semibold text-slate-700">演练模式</span>（默认开启，不会真实上品）</span>
+                        </label>
+                        <div id="tiktok-batch-commit-confirm-block"
+                          class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-3 space-y-2">
+                          <div class="text-[11px] text-rose-700">已切换为真实提交。为防止误上品，请先输入 <span
+                              class="font-black">提交上品</span>
+                            再开始。</div>
+                          <input id="tiktok-batch-commit-confirm" type="text" autocomplete="off" placeholder="请输入：提交上品"
+                            class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-200" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button id="tiktok-batch-validate" type="button"
+                        class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        <i class="fas fa-list-check mr-1"></i>校验 Excel
+                      </button>
+                      <button id="tiktok-batch-start" type="button"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-play mr-1"></i>开始演练
+                      </button>
+                    </div>
+                  </div>
+                  <div id="tiktok-batch-progress" class="text-[11px] text-slate-500">请选择 Excel 文件后开始。</div>
+                </div>
+
+                <div id="tiktok-batch-preview" class="hidden border border-slate-100 rounded-2xl overflow-hidden">
+                  <div class="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div class="text-xs font-black text-slate-700">校验预览（最多显示前 50 行）</div>
+                    <div id="tiktok-batch-preview-note" class="text-[11px] text-slate-400">-</div>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                      <thead class="bg-white text-xs text-slate-500">
+                        <tr>
+                          <th class="px-4 py-3 font-semibold">行</th>
+                          <th class="px-4 py-3 font-semibold">SKU</th>
+                          <th class="px-4 py-3 font-semibold">类目ID</th>
+                          <th class="px-4 py-3 font-semibold">图片</th>
+                          <th class="px-4 py-3 font-semibold">状态</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tiktok-batch-preview-tbody" class="text-sm text-slate-600"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <pre id="tiktok-batch-log"
+                  class="hidden text-[11px] bg-slate-50 border border-slate-100 rounded-2xl p-3 overflow-auto max-h-56 whitespace-pre-wrap"></pre>
+              </div>
+
+              <!-- Step guide -->
+              <div class="upload-step-nav border border-slate-100 rounded-2xl p-4">
+                <div class="text-xs font-bold text-slate-600 flex items-center gap-2 mb-3">
+                  <i class="fas fa-route text-[12px] text-accent"></i>
+                  <span>&#x6B65;&#x9AA4;&#x5BFC;&#x822A;</span>
+                  <span
+                    class="text-[11px] text-slate-400 font-medium">&#x5B8C;&#x6210;&#x540E;&#x5373;&#x53EF;&#x63D0;&#x4EA4;</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  <button id="tiktok-step-1-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="tiktok-step-1-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-xs font-black transition-all duration-200">1</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">&#x9009;&#x62E9;&#x7C7B;&#x76EE;</div>
+                        <div id="tiktok-step-1-hint" class="text-[11px] text-slate-400 truncate">
+                          &#x672B;&#x7EA7;&#x7C7B;&#x76EE;</div>
+                      </div>
+                      <i id="tiktok-step-1-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="tiktok-step-2-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="tiktok-step-2-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">2</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">&#x83B7;&#x53D6;&#x6A21;&#x677F;</div>
+                        <div id="tiktok-step-2-hint" class="text-[11px] text-slate-400 truncate">
+                          &#x5C5E;&#x6027;&#x6A21;&#x677F;&#x4E0E;&#x6620;&#x5C04;</div>
+                      </div>
+                      <i id="tiktok-step-2-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="tiktok-step-3-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="tiktok-step-3-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">3</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">&#x4E0A;&#x4F20;&#x56FE;&#x7247;</div>
+                        <div id="tiktok-step-3-hint" class="text-[11px] text-slate-400 truncate">
+                          &#x4E3B;&#x56FE;/&#x8BE6;&#x60C5;&#x56FE;</div>
+                      </div>
+                      <i id="tiktok-step-3-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="tiktok-step-4-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="tiktok-step-4-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">4</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">&#x5546;&#x54C1;&#x63CF;&#x8FF0;</div>
+                        <div id="tiktok-step-4-hint" class="text-[11px] text-slate-400 truncate">
+                          &#x6807;&#x9898;/&#x8BE6;&#x60C5;&#x63CF;&#x8FF0;</div>
+                      </div>
+                      <i id="tiktok-step-4-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="tiktok-step-5-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="tiktok-step-5-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">5</span>
+                      <div class="min-w-0">
+                        <div id="tiktok-step-5-title" class="text-sm font-semibold text-slate-800">
+                          &#x65B0;&#x589E;&#x5546;&#x54C1;</div>
+                        <div id="tiktok-step-5-hint" class="text-[11px] text-slate-400 truncate">
+                          &#x586B;&#x5199;&#x5B57;&#x6BB5;&#x5E76;&#x63D0;&#x4EA4;</div>
+                      </div>
+                      <i id="tiktok-step-5-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div id="tiktok-cat-block" class="space-y-2">
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <span
+                      class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-black">1</span>
+                    <span>&#x9009;&#x62E9;&#x7C7B;&#x76EE;</span>
+                  </div>
+                  <div id="tiktok-cat-select" class="space-y-2"></div>
+                  <div class="text-xs text-slate-400">
+                    &#x5DF2;&#x9009;&#xFF1A;<span id="tiktok-cat-id-text" class="font-semibold text-slate-700">-</span>
+                    <span id="tiktok-cat-id" class="hidden">-</span>
+                  </div>
+                </div>
+                <div id="tiktok-template-block" class="space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">2</span>
+                        &#x83B7;&#x53D6;&#x5C5E;&#x6027;&#x6A21;&#x677F;
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">
+                        &#x6839;&#x636E;&#x7C7B;&#x76EE;&#x83B7;&#x53D6;&#x6A21;&#x677F;&#xFF0C;&#x4FBF;&#x4E8E;&#x8865;&#x5168;&#x5546;&#x54C1;&#x4FE1;&#x606F;&#x3002;
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button id="tiktok-template-clear" type="button"
+                        class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        <i class="fas fa-trash mr-1"></i>&#x6E05;&#x7A7A;&#x9009;&#x62E9;
+                      </button>
+                      <button id="tiktok-fetch-template" type="button"
+                        class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90 shadow-md shadow-accent/20">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i>&#x91CD;&#x65B0;&#x83B7;&#x53D6;&#x6A21;&#x677F;
+                      </button>
+                    </div>
+                  </div>
+                  <div id="tiktok-template-form-msg"
+                    class="hidden text-xs bg-slate-50 border border-slate-200 text-slate-600 px-3 py-2 rounded-xl">
+                  </div>
+                  <div id="tiktok-attr-summary" class="text-[11px] text-slate-400"></div>
+                  <div id="tiktok-brand-block" class="hidden">
+                    <div id="tiktok-brand-card"
+                      class="relative overflow-hidden rounded-3xl border-2 border-accent/20 bg-accent/5 p-5 pl-6 hover:border-accent/30 transition-colors">
+                      <button id="tiktok-brand-trigger" type="button" class="w-full text-left">
+                        <div class="absolute left-2 top-4 bottom-4 w-1 rounded-full bg-rose-500"></div>
+                        <div class="pl-2 space-y-2">
+                          <div class="flex items-start gap-2 text-base font-black text-slate-900">
+                            <i class="fas fa-certificate text-slate-600 mt-0.5"></i>
+                            <span>&#x54C1;&#x724C;&#x9009;&#x62E9;</span>
+                          </div>
+                          <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                            <i class="fas fa-circle-info"></i>
+                            <span>&#x70B9;&#x51FB;&#x5361;&#x7247;&#x9009;&#x62E9;&#x54C1;&#x724C;&#xFF0C;&#x53EF;&#x81EA;&#x5B9A;&#x4E49;&#x54C1;&#x724C;&#x540D;&#x79F0;</span>
+                          </div>
+                          <div class="flex items-center justify-between gap-3">
+                            <span id="tiktok-brand-trigger-label"
+                              class="text-sm text-slate-700">&#x672A;&#x9009;&#x62E9;&#xFF0C;&#x70B9;&#x51FB;&#x5361;&#x7247;</span>
+                            <div class="flex items-center gap-2">
+                              <span
+                                class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-black">&#x5FC5;&#x586B;</span>
+                              <span id="tiktok-brand-selected-chip"
+                                class="hidden text-[10px] px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-600 font-black">&#x5DF2;&#x9009;</span>
+                              <span id="tiktok-brand-status"
+                                class="text-[11px] px-3 py-1 rounded-full border font-black text-slate-700 bg-white border-slate-200">&#x672A;&#x586B;&#x5199;</span>
+                              <i class="fas fa-chevron-right text-slate-400"></i>
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                    <input id="tiktok-brand-id" type="hidden" value="" />
+                  </div>
+                  <div id="tiktok-brand-dropdown"
+                    class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 px-4 py-6">
+                    <div
+                      class="relative w-full max-w-3xl bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-sm font-black text-slate-900">&#x54C1;&#x724C;&#x9009;&#x62E9;</div>
+                          <div class="text-[11px] text-slate-400 mt-0.5">
+                            &#x70B9;&#x51FB;&#x4E0B;&#x9762;&#x7684;&#x54C1;&#x724C;&#x5361;&#x7247;&#x5B8C;&#x6210;&#x9009;&#x62E9;&#xFF0C;&#x652F;&#x6301;&#x81EA;&#x5B9A;&#x4E49;&#x54C1;&#x724C;&#x3002;
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span id="tiktok-brand-selected-hint"
+                            class="hidden text-[11px] text-slate-400">&#x5DF2;&#x9009;
+                            0</span>
+                          <button id="tiktok-brand-clear" type="button"
+                            class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-50">
+                            &#x6E05;&#x7A7A;
+                          </button>
+                          <button id="tiktok-brand-close" type="button"
+                            class="px-2 py-1 rounded-lg bg-slate-900 text-[11px] text-white hover:bg-slate-800">
+                            &#x5173;&#x95ED;
+                          </button>
+                        </div>
+                      </div>
+                      <div class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+                        <div class="grid grid-cols-1 sm:grid-cols-[1fr,auto] gap-2">
+                          <input id="tiktok-brand-search-name"
+                            class="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+                            placeholder="&#x8F93;&#x5165;&#x54C1;&#x724C;&#x540D;&#x7B5B;&#x9009;/&#x641C;&#x7D22;" />
+                          <button id="tiktok-brand-search" type="button"
+                            class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                            <i class="fas fa-magnifying-glass mr-1"></i>&#x641C;&#x7D22;
+                          </button>
+                        </div>
+                        <select id="tiktok-brand-results"
+                          class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white">
+                          <option value="">&#x9009;&#x62E9;&#x54C1;&#x724C;(&#x6A21;&#x677F;&#x8FD4;&#x56DE;)</option>
+                        </select>
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="text-[11px] text-slate-400">
+                            &#x6A21;&#x677F;&#x8FD4;&#x56DE;/&#x641C;&#x7D22;&#x7ED3;&#x679C;</div>
+                          <button id="tiktok-brand-reset" type="button"
+                            class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-50">
+                            &#x91CD;&#x7F6E;&#x54C1;&#x724C;
+                          </button>
+                        </div>
+                        <div id="tiktok-brand-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                        <div id="tiktok-brand-summary" class="text-[11px] text-slate-400"></div>
+                        <div class="rounded-xl border border-slate-100 bg-slate-50 p-3 space-y-2">
+                          <div class="flex items-center justify-between gap-2">
+                            <div class="text-xs font-semibold text-slate-600">&#x81EA;&#x5B9A;&#x4E49;&#x54C1;&#x724C;
+                            </div>
+                            <button id="tiktok-brand-create-toggle" type="button"
+                              class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600 hover:bg-slate-50">
+                              <i class="fas fa-plus mr-1"></i>&#x65B0;&#x589E;
+                            </button>
+                          </div>
+                          <div id="tiktok-brand-create-panel" class="hidden space-y-2">
+                            <input id="tiktok-brand-create-name"
+                              class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+                              placeholder="&#x8F93;&#x5165;&#x65B0;&#x54C1;&#x724C;&#x540D;&#x79F0;" />
+                            <div class="flex items-center gap-2">
+                              <button id="tiktok-brand-create" type="button"
+                                class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                                &#x521B;&#x5EFA;
+                              </button>
+                              <button id="tiktok-brand-create-cancel" type="button"
+                                class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                                &#x53D6;&#x6D88;
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="tiktok-template-form" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                  <pre id="tiktok-template" class="hidden"></pre>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <span
+                      class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-black">3</span>
+                    <span>&#x4E0A;&#x4F20;&#x56FE;&#x7247;</span>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                      <button id="tiktok-upload-goods" type="button"
+                        class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 w-fit whitespace-nowrap shadow-md shadow-slate-900/10">
+                        <i class="fas fa-image mr-1"></i>&#x4E0A;&#x4F20;&#x5546;&#x54C1;&#x76F8;&#x518C;&#x56FE;
+                      </button>
+                      <span
+                        class="text-[11px] text-slate-400">&#x6700;&#x591A;&#x53EF;&#x4F20;9&#x5F20;&#xFF0C;&#x9996;&#x5F20;&#x9ED8;&#x8BA4;&#x4E3B;&#x56FE;</span>
+                    </div>
+                    <input id="tiktok-file" type="file" accept="image/*" class="hidden" />
+                  </div>
+                  <pre id="tiktok-upload-result" class="hidden"></pre>
+                  <div id="tiktok-image-preview" class="bg-white border border-slate-100 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400">
+                      &#x6682;&#x65E0;&#x56FE;&#x7247;&#xFF08;&#x4E0A;&#x4F20;&#x540E;&#x4F1A;&#x81EA;&#x52A8;&#x51FA;&#x73B0;&#x9884;&#x89C8;&#xFF09;
+                    </div>
+                  </div>
+                  <div id="tiktok-certifications-block" class="space-y-3"></div>
+                  <input id="tiktok-cert-file" type="file"
+                    accept=".jpg,.png,.gif,.jpeg,.pdf,image/jpeg,image/png,image/gif,application/pdf" class="hidden" />
+                  <input id="tiktok-sales-attr-image-file" type="file" accept="image/*" class="hidden" />
+                </div>
+
+                <div class="space-y-2">
+                  <div id="tiktok-desc-block" class="space-y-2">
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                      <span
+                        class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-black">4</span>
+                      <span>&#x5546;&#x54C1;&#x63CF;&#x8FF0;</span>
+                    </div>
+                    <div class="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-4">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            &#x5546;&#x54C1;&#x540D;&#x79F0;
+                            <span
+                              class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                          </div>
+                          <input id="tiktok-goods-name"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            placeholder="&#x8BF7;&#x8F93;&#x5165;&#x5546;&#x54C1;&#x540D;&#x79F0;" />
+                        </div>
+                        <div class="space-y-2">
+                          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            &#x5546;&#x54C1;&#x8D27;&#x53F7;
+                            <span
+                              class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                          </div>
+                          <input id="tiktok-goods-sn"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            placeholder="&#x8BF7;&#x8F93;&#x5165;&#x5546;&#x54C1;&#x8D27;&#x53F7;" />
+                        </div>
+                      </div>
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          &#x5546;&#x54C1;&#x63CF;&#x8FF0;
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                        </div>
+                        <textarea id="tiktok-goods-brief"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" rows="2"
+                          placeholder="&#x8BF7;&#x8F93;&#x5165;&#x5546;&#x54C1;&#x63CF;&#x8FF0;"></textarea>
+                      </div>
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          &#x5546;&#x54C1;&#x8BE6;&#x60C5;
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                          <div id="tiktok-goods-desc-toolbar" class="flex flex-wrap gap-2 text-[11px]">
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="bold">Bold</button>
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="italic">Italic</button>
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="underline">Underline</button>
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="insertUnorderedList">UL</button>
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="insertOrderedList">OL</button>
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="createLink">Link</button>
+                            <button type="button"
+                              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold"
+                              data-rt-cmd="removeFormat">&#x6E05;&#x9664;&#x683C;&#x5F0F;</button>
+                          </div>
+                          <div id="tiktok-goods-desc-editor"
+                            class="min-h-[120px] w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            contenteditable="true"></div>
+                          <div class="text-[11px] text-slate-400">
+                            &#x4E0D;&#x652F;&#x6301;&#x4E0A;&#x4F20;&#x56FE;&#x7247;
+                          </div>
+                          <textarea id="tiktok-goods-desc" class="hidden"></textarea>
+                        </div>
+                      </div>
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          重量/单位
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <select id="tiktok-package-weight-unit"
+                            class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                            <option value="GRAM">GRAM</option>
+                            <option value="KILOGRAM">KILOGRAM</option>
+                          </select>
+                          <input id="tiktok-package-weight" type="number" min="0"
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            placeholder="重量" />
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="space-y-2">
+                          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            宽 (cm)
+                            <span
+                              class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                          </div>
+                          <input id="tiktok-package-width" type="number" min="0" step="1" inputmode="numeric"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            placeholder="宽" />
+                        </div>
+                        <div class="space-y-2">
+                          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            高 (cm)
+                            <span
+                              class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                          </div>
+                          <input id="tiktok-package-height" type="number" min="0" step="1" inputmode="numeric"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            placeholder="高" />
+                        </div>
+                        <div class="space-y-2">
+                          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            长 (cm)
+                            <span
+                              class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                          </div>
+                          <input id="tiktok-package-length" type="number" min="0" step="1" inputmode="numeric"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                            placeholder="长" />
+                        </div>
+                      </div>
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          &#x963F;&#x91CC;&#x5546;&#x5BB6;&#x8D27;&#x53F7;
+                          <span
+                            class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-black">&#x9009;&#x586B;</span>
+                        </div>
+                        <input id="tiktok-ali-seller-sn"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="&#x53EF;&#x9009;&#xFF1A;&#x963F;&#x91CC;&#x5546;&#x5BB6;&#x8D27;&#x53F7;" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tiktok-submit-block" class="space-y-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                  <span
+                    class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-black">5</span>
+                  <span>&#x65B0;&#x589E;&#x5546;&#x54C1;</span>
+                </div>
+                <div class="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      &#x9500;&#x552E;&#x5C5E;&#x6027;&#x5F00;&#x5173;
+                      <span
+                        class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-black">&#x53EF;&#x9009;</span>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-500">
+                      <input id="tiktok-sales-mode-toggle" type="checkbox" class="sr-only peer" checked />
+                      <div class="w-10 h-5 rounded-full bg-slate-200 peer-checked:bg-emerald-500 relative transition">
+                        <span
+                          class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                      </div>
+                      <span id="tiktok-sales-mode-label">&#x5DF2;&#x5F00;&#x542F;</span>
+                    </label>
+                  </div>
+                  <div id="tiktok-price-stock-card"
+                    class="hidden bg-white border border-slate-100 rounded-2xl p-4 cursor-pointer hover:border-accent/40 hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      Price &amp; Stock<span class="text-rose-500">*</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1">
+                      &#x5173;&#x95ED;&#x9500;&#x552E;&#x5C5E;&#x6027;&#x65F6;&#xFF0C;&#x4F7F;&#x7528;&#x7EDF;&#x4E00;&#x4EF7;&#x683C;&#x4E0E;&#x5E93;&#x5B58;&#x3002;
+                    </div>
+                  </div>
+                  <div id="tiktok-sales-attr-name-block" class="space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      &#x9500;&#x552E;&#x5C5E;&#x6027;&#x540D;&#x79F0;&#xFF08;&#x6700;&#x591A;&#x9009; 3
+                      &#x4E2A;&#xFF09;
+                      <span
+                        class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-black">&#x53EF;&#x9009;</span>
+                    </div>
+                    <div id="tiktok-sales-attr-names" class="flex flex-wrap gap-2"></div>
+                    <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                      <input id="tiktok-sales-attr-custom"
+                        class="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+                        placeholder="&#x81EA;&#x5B9A;&#x4E49;&#x9500;&#x552E;&#x5C5E;&#x6027;&#x540D;&#x79F0;" />
+                      <button id="tiktok-sales-attr-custom-add" type="button"
+                        class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                        <i class="fas fa-plus mr-1"></i>&#x6DFB;&#x52A0;
+                      </button>
+                    </div>
+                    <div id="tiktok-sales-attr-msg" class="text-[11px] text-slate-400">
+                      &#x4ECE;&#x6A21;&#x677F;&#x9009;&#x62E9;&#x9500;&#x552E;&#x5C5E;&#x6027;&#xFF0C;&#x6216;&#x81EA;&#x5B9A;&#x4E49;&#x540D;&#x79F0;&#x3002;
+                    </div>
+                  </div>
+                  <div id="tiktok-sales-attr-values" class="space-y-3"></div>
+                  <div id="tiktok-sku-grid-block" class="bg-white border border-slate-100 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      &#x5C5E;&#x6027;&#x6392;&#x5217;&#x7EC4;&#x5408;
+                      <span
+                        class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-black">&#x5FC5;&#x586B;</span>
+                    </div>
+                    <div id="tiktok-sku-grid" class="space-y-3"></div>
+                    <div class="text-[11px] text-slate-400">当所有已选销售属性都填写了属性值后，会自动生成组合并可配置。</div>
+                  </div>
+                  <textarea id="tiktok-attrs-json" class="hidden">[]</textarea>
+                  <textarea id="tiktok-img-json" class="hidden">[]</textarea>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="tiktok-create" type="button"
+                    class="btn-submit px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg transition">
+                    提交新增
+                  </button>
+                  <span
+                    class="text-[11px] text-slate-400">&#x4F1A;&#x81EA;&#x52A8;&#x8865;&#x5145;&#x5FC5;&#x8981;&#x4FE1;&#x606F;</span>
+                </div>
+                <div id="tiktok-selfcheck-msg"
+                  class="hidden mt-2 text-xs px-3 py-2 rounded-xl border bg-slate-50 text-slate-600"></div>
+                <pre id="tiktok-create-result"
+                  class="text-[11px] bg-slate-50 border border-slate-100 rounded-xl p-3 overflow-auto max-h-48 whitespace-pre-wrap"></pre>
+              </div>
+            </div>
+        </section>
+        <!-- ── SHEIN Upload Panel ── -->
+        <section id="view-upload-shein" class="space-y-6 hidden">
+          <div id="shein-list-wrap" class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <div
+              class="px-6 py-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff">
+                  <i class="fas fa-bag-shopping" style="font-size:14px"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">SHEIN 商品</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">管理 SHEIN 平台商品列表</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] pointer-events-none"></i>
+                  <input id="shein-keywords" class="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs bg-white w-64"
+                    placeholder="搜索：货号/ID/名称" />
+                </div>
+                <button id="shein-refresh" type="button"
+                  class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-md transition-all">
+                  <i class="fas fa-magnifying-glass mr-1"></i>搜索
+                </button>
+                <button id="shein-go-upload" type="button"
+                  class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90 shadow-md shadow-accent/20 transition-all"
+                  title="前往 SHEIN 商品上传">
+                  <i class="fas fa-cloud-arrow-up mr-1"></i>商品上传
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100 bg-slate-50/50">
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:100px">商品ID</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:240px">商品信息</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:120px">SKU</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:90px">在售状态</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:90px">审核状态</th>
+                    <th class="px-6 py-3 whitespace-nowrap text-right" style="min-width:80px">售价</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:130px">录入时间</th>
+                    <th class="px-6 py-3 whitespace-nowrap text-right" style="min-width:120px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="shein-goods-tbody" class="text-sm text-slate-600"></tbody>
+              </table>
+            </div>
+
+            <div
+              class="px-6 py-4 border-t border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <span id="shein-goods-summary" class="text-xs text-slate-400">-</span>
+              <div class="flex flex-wrap items-center gap-2 justify-end">
+                <button id="shein-prev" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  上一页
+                </button>
+                <div id="shein-page" class="text-xs text-slate-500">-</div>
+                <div class="flex items-center gap-2">
+                  <input id="shein-page-input" type="number" min="1" step="1"
+                    class="w-[90px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="页码" />
+                  <button id="shein-page-go" type="button"
+                    class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">
+                    跳转
+                  </button>
+                </div>
+                <button id="shein-next" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  下一页
+                </button>
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-100">
+                  <span class="text-xs text-slate-400 whitespace-nowrap">每页</span>
+                  <input id="shein-size" type="number" min="1" step="1" value="15"
+                    class="w-[100px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="条数" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="shein-upload-wrap"
+            class="hidden bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <div
+              class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="upload-platform-icon shein">
+                  <i class="fas fa-shirt"></i>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-base font-black text-slate-900">Shein 商品上传</h2>
+                  <div class="text-xs text-slate-400 mt-0.5">按步骤完成：类目 → 属性模板 → 上传图片 → 提交</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="shein-back-to-list" type="button"
+                  class="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  title="返回 Shein 商品列表">
+                  <i class="fas fa-arrow-left mr-1"></i>返回列表
+                </button>
+                <button id="shein-reset" type="button"
+                  class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <i class="fas fa-eraser mr-1"></i>清空
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="upload-step-nav border border-slate-100 rounded-2xl p-4">
+                <div class="text-xs font-bold text-slate-600 flex items-center gap-2 mb-3">
+                  <i class="fas fa-route text-[12px] text-accent"></i>
+                  <span>步骤导航</span>
+                  <span class="text-[11px] text-slate-400 font-medium">完成后可提交</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  <button id="shein-step-1-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="shein-step-1-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-xs font-black transition-all duration-200">1</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">选择类目</div>
+                        <div id="shein-step-1-hint" class="text-[11px] text-slate-400 truncate">请选择叶子类目</div>
+                      </div>
+                      <i id="shein-step-1-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="shein-step-2-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="shein-step-2-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">2</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">获取模板</div>
+                        <div id="shein-step-2-hint" class="text-[11px] text-slate-400 truncate">获取属性模板</div>
+                      </div>
+                      <i id="shein-step-2-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="shein-step-3-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="shein-step-3-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">3</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">上传图片</div>
+                        <div id="shein-step-3-hint" class="text-[11px] text-slate-400 truncate">上传细节/方形/色块/详情图</div>
+                      </div>
+                      <i id="shein-step-3-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="shein-step-4-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="shein-step-4-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">4</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">提交商品</div>
+                        <div id="shein-step-4-hint" class="text-[11px] text-slate-400 truncate">填写核心字段并提交</div>
+                      </div>
+                      <i id="shein-step-4-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-100 rounded-2xl p-5 space-y-4">
+                <div id="shein-step-1-panel" class="space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">1</span>
+                        选择类目
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">请选择叶子类目，用于模板与提交。</div>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      已选：<span id="shein-cat-id-text" class="font-semibold text-slate-700">-</span>
+                      <span id="shein-cat-id" class="hidden">-</span>
+                    </div>
+                  </div>
+                  <div id="shein-cat-select" class="space-y-2"></div>
+                  <div class="flex justify-end step-nav-actions">
+                    <button id="shein-step-next-1" type="button"
+                      class="btn-nav btn-nav-primary px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
+                      下一步<i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="shein-step-2-panel" class="hidden space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">2</span>
+                        获取属性模板
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">根据类目获取模板，并准备普通/销售属性。</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button id="shein-template-clear" type="button"
+                        class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        <i class="fas fa-trash mr-1"></i>清空
+                      </button>
+                      <button id="shein-fetch-template" type="button"
+                        class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90 shadow-md shadow-accent/20">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i>获取模板
+                      </button>
+                    </div>
+                  </div>
+                  <div id="shein-template-msg"
+                    class="hidden text-xs bg-slate-50 border border-slate-200 text-slate-600 px-3 py-2 rounded-xl">
+                  </div>
+                  <pre id="shein-template"
+                    class="text-[11px] bg-slate-50 border border-slate-100 rounded-xl p-3 overflow-auto max-h-48 whitespace-pre-wrap"></pre>
+                  <div id="shein-template-form" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                  <div id="shein-spec-block" class="bg-white border border-slate-100 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                      <i class="fas fa-layer-group text-slate-500"></i>
+                      <span>规格及供应信息</span>
+                      <span id="shein-spec-msg" class="text-[11px] text-slate-400">主规格必选，最多 3 个属性</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <button id="shein-spec-main-card" type="button"
+                        class="relative overflow-hidden rounded-3xl border-2 border-slate-100 bg-white p-5 pl-6 text-left w-full hover:border-accent/30 transition-colors">
+                        <div class="absolute left-2 top-4 bottom-4 w-1 rounded-full bg-emerald-500"></div>
+                        <div class="absolute -right-8 -top-10 text-slate-100 text-6xl rotate-12 pointer-events-none">
+                          <i class="fas fa-star"></i>
+                        </div>
+                        <div class="pl-2 space-y-2">
+                          <div class="flex items-start gap-2 text-base font-black text-slate-900">
+                            <i class="fas fa-cube text-slate-600 mt-0.5"></i>
+                            <span>主规格</span>
+                          </div>
+                          <div class="text-[11px] text-slate-400">最多添加3个销售属性，第一主销售属性可添加图片</div>
+                          <div id="shein-spec-main-summary" class="text-xs text-slate-400">未选择</div>
+                          <div class="flex justify-end">
+                            <span id="shein-spec-main-badge"
+                              class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-black">必选
+                              1-3</span>
+                          </div>
+                        </div>
+                      </button>
+                      <button id="shein-spec-other-card" type="button"
+                        class="relative overflow-hidden rounded-3xl border-2 border-slate-100 bg-white p-5 pl-6 text-left w-full hover:border-accent/30 transition-colors">
+                        <div class="absolute left-2 top-4 bottom-4 w-1 rounded-full bg-slate-400/70"></div>
+                        <div class="absolute -right-8 -top-10 text-slate-100 text-6xl rotate-12 pointer-events-none">
+                          <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="pl-2 space-y-2">
+                          <div class="flex items-start gap-2 text-base font-black text-slate-900">
+                            <i class="fas fa-cubes text-slate-600 mt-0.5"></i>
+                            <span>次规格</span>
+                          </div>
+                          <div id="shein-spec-other-summary" class="text-xs text-slate-400">未选择</div>
+                          <div class="flex justify-end">
+                            <span id="shein-spec-other-badge"
+                              class="text-[10px] text-slate-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full font-black">可选</span>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between step-nav-actions">
+                    <button id="shein-step-back-2" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                    <button id="shein-step-next-2" type="button"
+                      class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90">
+                      下一步<i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="shein-step-3-panel" class="hidden space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">3</span>
+                        上传图片
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">根据类型上传细节/方形/色块/详情图。</div>
+                    </div>
+                  </div>
+                  <div
+                    class="rounded-2xl border border-slate-100 bg-slate-50/60 p-3 text-[11px] text-slate-500 space-y-1">
+                    <div>格式 JPG/JPEG/PNG，大小小于 3MB。</div>
+                    <div>细节图：最多 11 张，比例 1:1 / 3:4 / 4:5 / 13:16，像素 900-2200，必须至少 1 张。</div>
+                    <div>方形图：比例 1:1，像素 900-2200，必须至少 1 张。</div>
+                    <div>色块图：可选，80px × 80px。</div>
+                    <div>详情图：比例 1:1 / 3:4，像素大于 900px 最佳展示效果，最多 10 张。</div>
+                    <div>图片与主规格一一对应，请在对应的主规格卡片中上传。</div>
+                  </div>
+                  <div id="shein-image-preview" class="space-y-4"></div>
+                  <div id="shein-supply-block" class="rounded-2xl border border-slate-100 bg-white p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                      <i class="fas fa-boxes-stacked text-slate-500"></i>
+                      <span>供应信息</span>
+                    </div>
+                    <div id="shein-supply-table" class="overflow-x-auto"></div>
+                    <div id="shein-supply-msg" class="hidden text-[11px] text-rose-500"></div>
+                  </div>
+                  <div class="flex items-center justify-between step-nav-actions">
+                    <button id="shein-step-back-3" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                    <button id="shein-step-next-3" type="button"
+                      class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90">
+                      下一步<i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="shein-step-4-panel" class="hidden space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">4</span>
+                        商品描述
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">填写商品名称、货号、描述信息，作为上架与检索的基础内容。</div>
+                    </div>
+                  </div>
+                  <div class="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          商品名称
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                        </div>
+                        <input id="shein-goods-name"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="请输入商品名称" />
+                      </div>
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          商品货号
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                        </div>
+                        <input id="shein-goods-sn"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="请输入商品货号" />
+                      </div>
+                    </div>
+                    <div class="space-y-2">
+                      <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        商品描述
+                        <span
+                          class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                      </div>
+                      <textarea id="shein-goods-brief"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" rows="2"
+                        placeholder="请输入商品描述"></textarea>
+                    </div>
+                    <div class="space-y-2">
+                      <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        阿里商家货号
+                        <span
+                          class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-black">选填</span>
+                      </div>
+                      <input id="shein-ali-seller-sn"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                        placeholder="可选：阿里商家货号" />
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-4">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      供应信息
+                      <span
+                        class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                      <span class="text-[11px] text-slate-400">（请根据实际情况填写属性，完整的属性信息有助于用户选购及履约，提升商品流量及转化，规避发货风险。）</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div class="space-y-2">
+                        <div class="text-xs font-semibold text-slate-700">重量(含包装) <span class="text-rose-600">*</span>
+                        </div>
+                        <input id="shein-goods-weight" type="number" min="0"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="单位 g" />
+                      </div>
+                      <div class="space-y-2">
+                        <div class="text-xs font-semibold text-slate-700">长(最长边) <span class="text-rose-600">*</span>
+                        </div>
+                        <input id="shein-length" type="number" min="0" step="1" inputmode="numeric"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="单位 cm" />
+                      </div>
+                      <div class="space-y-2">
+                        <div class="text-xs font-semibold text-slate-700">宽(次长边) <span class="text-rose-600">*</span>
+                        </div>
+                        <input id="shein-wide" type="number" min="0" step="1" inputmode="numeric"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="单位 cm" />
+                      </div>
+                      <div class="space-y-2">
+                        <div class="text-xs font-semibold text-slate-700">高(最短边) <span class="text-rose-600">*</span>
+                        </div>
+                        <input id="shein-high" type="number" min="0" step="1" inputmode="numeric"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="单位 cm" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <textarea id="shein-product-sn" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-product-number" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-product-price" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-album-images" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-square-images" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-color-block-images" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-detail-images" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-others" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-goods-attr" class="hidden" rows="1"></textarea>
+                  <textarea id="shein-spec-defines" class="hidden" rows="1"></textarea>
+
+                  <div class="flex items-center justify-between step-nav-actions">
+                    <button id="shein-step-back-4" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                    <button id="shein-create" type="button"
+                      class="btn-submit px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg transition">
+                      <i class="fas fa-paper-plane mr-1"></i>提交
+                    </button>
+                  </div>
+                  <pre id="shein-create-result"
+                    class="text-[11px] bg-slate-50 border border-slate-100 rounded-xl p-3 overflow-auto max-h-48 whitespace-pre-wrap"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- ── Temu Upload Panel ── -->
+        <section id="view-upload-temu" class="space-y-6 hidden">
+          <div id="temu-list-wrap" class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <div
+              class="px-6 py-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff">
+                  <i class="fas fa-store" style="font-size:14px"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">TEMU 商品</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">管理 TEMU 平台商品列表</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] pointer-events-none"></i>
+                  <input id="temu-goods-keywords"
+                    class="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs bg-white w-64"
+                    placeholder="搜索：货号/ID/名称" />
+                </div>
+                <button id="temu-goods-refresh" type="button"
+                  class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-md transition-all">
+                  <i class="fas fa-magnifying-glass mr-1"></i>搜索
+                </button>
+                <button id="temu-go-upload" type="button"
+                  class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90 shadow-md shadow-accent/20 transition-all"
+                  title="前往 TEMU 商品上传">
+                  <i class="fas fa-cloud-arrow-up mr-1"></i>商品上传
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100 bg-slate-50/50">
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:100px">商品ID</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:240px">商品信息</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:120px">SKU</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:90px">在售状态</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:90px">审核状态</th>
+                    <th class="px-6 py-3 whitespace-nowrap text-right" style="min-width:80px">售价</th>
+                    <th class="px-6 py-3 whitespace-nowrap" style="min-width:130px">录入时间</th>
+                    <th class="px-6 py-3 whitespace-nowrap text-right" style="min-width:120px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="temu-goods-tbody" class="text-sm text-slate-600">
+                  <tr class="table-row-hover transition">
+                    <td class="px-6 py-6 text-center text-xs text-slate-400" colspan="8">
+                      <i class="fas fa-circle-notch fa-spin mr-2"></i>加载中...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              class="px-6 py-4 border-t border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span id="temu-goods-summary" class="text-xs text-slate-400">-</span>
+              <div class="flex items-center gap-3 justify-end">
+                <button id="temu-goods-prev" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  上一页
+                </button>
+                <div id="temu-goods-page" class="text-xs text-slate-500">-</div>
+                <div class="flex items-center gap-2">
+                  <input id="temu-goods-page-input" type="number" min="1" step="1"
+                    class="w-[90px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="页码" />
+                  <button id="temu-goods-page-go" type="button"
+                    class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">
+                    跳转
+                  </button>
+                </div>
+                <button id="temu-goods-next" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  下一页
+                </button>
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-100">
+                  <span class="text-xs text-slate-400 whitespace-nowrap">每页</span>
+                  <input id="temu-goods-size" type="number" min="1" step="1" value="15"
+                    class="w-[100px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="条数" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="temu-upload-wrap"
+            class="hidden bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <div
+              class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="upload-platform-icon temu">
+                  <i class="fas fa-store"></i>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-base font-black text-slate-900">TEMU 商品上传</h2>
+                  <div class="text-xs text-slate-400 mt-0.5">按步骤完成：类目 → 模板 → 图片 → 新增</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="temu-back-to-list" type="button"
+                  class="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  title="返回 TEMU 商品列表">
+                  <i class="fas fa-arrow-left mr-1"></i>返回列表
+                </button>
+                <button id="temu-reset" type="button"
+                  class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <i class="fas fa-rotate-left mr-1"></i>重置
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6">
+              <div class="upload-step-nav border border-slate-100 rounded-2xl p-4">
+                <div class="text-xs font-bold text-slate-600 flex items-center gap-2 mb-3">
+                  <i class="fas fa-route text-[12px] text-accent"></i>
+                  <span>步骤导航</span>
+                  <span class="text-[11px] text-slate-400 font-medium">完成后自动解锁下一步</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  <button id="temu-step-1-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="temu-step-1-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-xs font-black transition-all duration-200">1</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">选择类目</div>
+                        <div id="temu-step-1-hint" class="text-[11px] text-slate-400 truncate">请选择类目</div>
+                      </div>
+                      <i id="temu-step-1-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="temu-step-2-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="temu-step-2-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">2</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">获取模板</div>
+                        <div id="temu-step-2-hint" class="text-[11px] text-slate-400 truncate">根据类目获取属性模板</div>
+                      </div>
+                      <i id="temu-step-2-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="temu-step-3-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="temu-step-3-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">3</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">商品描述</div>
+                        <div id="temu-step-3-hint" class="text-[11px] text-slate-400 truncate">填写商品基础描述</div>
+                      </div>
+                      <i id="temu-step-3-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="temu-step-4-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="temu-step-4-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">4</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">商品详情</div>
+                        <div id="temu-step-4-hint" class="text-[11px] text-slate-400 truncate">上传详情图片</div>
+                      </div>
+                      <i id="temu-step-4-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                  <button id="temu-step-5-btn" type="button"
+                    class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                      <span id="temu-step-5-dot"
+                        class="step-dot w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-black transition-all duration-200">5</span>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-slate-800">新增商品</div>
+                        <div id="temu-step-5-hint" class="text-[11px] text-slate-400 truncate">填写字段并提交</div>
+                      </div>
+                      <i id="temu-step-5-check" class="fas fa-check-circle text-emerald-600 hidden"></i>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-6 bg-white border border-slate-100 rounded-2xl p-5">
+                <div id="temu-step-1-panel" class="space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">1</span>
+                        选择类目
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">请选择末级类目，用于后续模板与新增。</div>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      已选：<span id="temu-cat-id-text" class="font-semibold text-slate-700">-</span>
+                      <span id="temu-cat-id" class="hidden">-</span>
+                    </div>
+                  </div>
+                  <div id="temu-cat-select" class="space-y-2"></div>
+                  <div id="temu-step-1-actions" class="flex justify-end step-nav-actions">
+                    <button id="temu-step-next-1" type="button"
+                      class="btn-nav btn-nav-primary px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                      下一步 <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="temu-step-2-panel" class="hidden space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">2</span>
+                        获取属性模板
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">根据类目获取模板，便于补全商品信息。</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button id="temu-template-clear" type="button"
+                        class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        <i class="fas fa-trash mr-1"></i>清空选择
+                      </button>
+                      <button id="temu-fetch-template" type="button"
+                        class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90 shadow-md shadow-accent/20">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i>重新获取模板
+                      </button>
+                    </div>
+                  </div>
+                  <div id="temu-template-form-msg"
+                    class="hidden text-xs bg-slate-50 border border-slate-200 text-slate-600 px-3 py-2 rounded-xl">
+                  </div>
+                  <div id="temu-template-form" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                  <pre id="temu-template" class="hidden"></pre>
+                  <div id="temu-step-2-actions" class="flex items-center justify-between step-nav-actions">
+                    <button id="temu-step-back-2" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                    <button id="temu-step-next-2" type="button"
+                      class="btn-nav btn-nav-primary px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                      下一步 <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="temu-step-3-panel" class="hidden space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">3</span>
+                        商品描述
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">填写商品名称、货号、描述信息，作为上架与检索的基础内容。</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          商品名称
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                        </div>
+                        <input id="temu-goods-name"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="请输入商品名称" />
+                      </div>
+                      <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          商品货号
+                          <span
+                            class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                        </div>
+                        <input id="temu-goods-sn"
+                          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                          placeholder="请输入商品货号" />
+                      </div>
+                    </div>
+                    <div class="space-y-2">
+                      <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        商品描述
+                        <span
+                          class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                      </div>
+                      <textarea id="temu-goods-brief"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" rows="2"
+                        placeholder="请输入商品描述"></textarea>
+                    </div>
+                    <div class="space-y-2">
+                      <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        阿里商家货号
+                        <span
+                          class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-black">选填</span>
+                      </div>
+                      <input id="temu-ali-seller-sn"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                        placeholder="可选：阿里商家货号" />
+                    </div>
+                  </div>
+
+                  <div id="temu-step-3-actions" class="flex items-center justify-between step-nav-actions">
+                    <button id="temu-step-back-3" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                    <button id="temu-step-next-3" type="button"
+                      class="btn-nav btn-nav-primary px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                      下一步 <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="temu-step-4-panel" class="hidden space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span
+                          class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">4</span>
+                        商品详情
+                      </div>
+                      <div class="text-xs text-slate-400 mt-1">上传成功后会自动加入下方图片列表。</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50/60 border border-slate-100 rounded-2xl p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="text-xs font-bold text-slate-600 flex items-center gap-2">
+                        <i class="fas fa-images text-[12px] text-slate-500"></i>
+                        详情图片
+                      </div>
+                      <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                        <input id="temu-file" type="file" accept="image/*" multiple class="hidden" />
+                        <button id="temu-upload" type="button"
+                          class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-md shadow-slate-900/10">
+                          <i class="fas fa-upload mr-1"></i>上传详情图
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="temu-image-preview" class="bg-white border border-slate-100 rounded-2xl p-4">
+                      <div class="text-[11px] text-slate-400">暂无图片（上传后会自动出现预览）</div>
+                    </div>
+
+                    <pre id="temu-upload-result"
+                      class="hidden text-[11px] bg-white border border-slate-100 rounded-2xl p-3 overflow-auto max-h-40 whitespace-pre-wrap"></pre>
+
+                    <!-- Hidden payload store: goods_detail_img (JSON array) -->
+                    <textarea id="temu-detail-imgs" class="hidden" rows="2">[]</textarea>
+                  </div>
+
+                  <div id="temu-step-4-actions" class="flex items-center justify-between step-nav-actions">
+                    <button id="temu-step-back-4" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                    <button id="temu-step-next-4" type="button"
+                      class="btn-nav btn-nav-primary px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                      下一步 <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="temu-step-5-panel" class="hidden space-y-3">
+                  <div>
+                    <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                      <span
+                        class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent/10 text-accent text-[11px] font-black">5</span>
+                      新增商品
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1">配置销售属性与 SKU 组合，提交后自动带上必要信息。</div>
+                  </div>
+
+                  <div class="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      销售属性（最多选 2 个）
+                      <span
+                        class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                    </div>
+                    <div id="temu-sales-attrs" class="flex flex-wrap gap-2"></div>
+                    <div id="temu-sales-attrs-msg" class="text-[11px] text-slate-400">请选择至少 1 个销售属性。</div>
+                    <div class="text-[11px] text-amber-600 bg-amber-50 border border-amber-100 px-3 py-2 rounded-xl">
+                      提醒：切换/取消销售属性会清空已填写的属性值与 SKU 组合，请谨慎操作。
+                    </div>
+                  </div>
+
+                  <div id="temu-sales-attr-values" class="space-y-3"></div>
+
+                  <div class="bg-white border border-slate-100 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      SKU 组合与库存配置
+                      <span
+                        class="text-[10px] text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full font-black">必填</span>
+                    </div>
+                    <div id="temu-sku-grid" class="space-y-3"></div>
+                    <div class="text-[11px] text-slate-400">每个组合都需要填写编码、库存、价格、重量与尺寸，并上传属性图（最多 10 张）。</div>
+                  </div>
+                  <div class="flex flex-col items-center gap-3">
+                    <button id="temu-create" type="button"
+                      class="btn-submit px-8 py-3 rounded-2xl text-white text-sm font-black shadow-lg transition">
+                      <i class="fas fa-paper-plane mr-2"></i>提交新增
+                    </button>
+                    <span class="text-[11px] text-slate-400">会自动补充必要信息</span>
+                  </div>
+                  <div id="temu-create-result"
+                    class="hidden text-xs bg-slate-50 border border-slate-100 rounded-xl px-3 py-2"></div>
+                  <div id="temu-create-toast" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+                  <div id="temu-step-5-actions" class="flex justify-start step-nav-actions">
+                    <button id="temu-step-back-5" type="button"
+                      class="btn-nav px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                      <i class="fas fa-arrow-left mr-1"></i>上一步
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- ── Main Products (主站商品引用) Panel ── -->
+        <div id="view-main-products" class="p-6 hidden">
+          <div class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <!-- Header -->
+            <div
+              class="px-6 py-4 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center shadow-sm">
+                  <i class="fas fa-arrow-right-arrow-left text-sm"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">主站商品引用</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">浏览、搜索主站商品并直接上架到您的平台</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="main-products-refresh-btn"
+                  class="text-xs font-bold text-slate-500 border border-slate-200 bg-white rounded-xl px-3.5 py-2 hover:bg-slate-50 transition flex items-center gap-1.5">
+                  <i class="fas fa-sync-alt text-[10px]"></i>刷新列表
+                </button>
+              </div>
+            </div>
+            <!-- Toolbar -->
+            <div class="px-6 py-3 border-b border-slate-50 flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[200px]">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="main-products-keyword" type="text" placeholder="搜索商品名称 / 货号 / SKU..."
+                  class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-accent/20 focus:border-accent/40 bg-slate-50/50 focus:bg-white transition" />
+              </div>
+              <select id="main-products-platform-filter"
+                class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-accent/20 cursor-pointer">
+                <option value="">全部平台</option>
+                <option value="shein">Shein</option>
+                <option value="tiktok">TikTok</option>
+                <option value="temu">TEMU</option>
+              </select>
+              <button id="main-products-search-btn"
+                class="text-xs font-bold text-white bg-accent rounded-xl px-4 py-2 hover:opacity-90 transition flex items-center gap-1.5">
+                <i class="fas fa-search text-[10px]"></i>搜索
+              </button>
+              <button id="main-products-reset-btn"
+                class="text-xs font-bold text-slate-500 border border-slate-200 bg-white rounded-xl px-3 py-2 hover:bg-slate-50 transition flex items-center gap-1.5">
+                <i class="fas fa-rotate-left text-[10px]"></i>重置
+              </button>
+            </div>
+            <!-- Stats -->
+            <div class="px-6 py-3 border-b border-slate-50 flex items-center gap-4">
+              <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                共 <span id="main-products-total" class="font-bold text-slate-800">0</span> 件主站商品
+              </div>
+              <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                已引用 <span id="main-products-used" class="font-bold text-emerald-600">0</span> 件
+              </div>
+            </div>
+            <!-- Product Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="orders-thead">
+                    <th class="px-5 py-3 text-left w-[60px]">图片</th>
+                    <th class="px-5 py-3 text-left">商品名称</th>
+                    <th class="px-5 py-3 text-left">货号 / SKU</th>
+                    <th class="px-5 py-3 text-left">分类</th>
+                    <th class="px-5 py-3 text-right">价格</th>
+                    <th class="px-5 py-3 text-center">平台</th>
+                    <th class="px-5 py-3 text-center">状态</th>
+                    <th class="px-5 py-3 text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="main-products-tbody">
+                  <tr>
+                    <td colspan="8" class="px-5 py-12 text-center text-slate-400 text-sm"><i
+                        class="fas fa-spinner fa-spin mr-2"></i>加载主站商品...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Pagination -->
+            <div
+              class="px-6 py-4 border-t border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span id="main-products-summary" class="text-xs text-slate-400">-</span>
+              <div class="flex items-center gap-3 justify-end">
+                <button id="main-products-prev" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  上一页
+                </button>
+                <div id="main-products-page" class="text-xs text-slate-500">-</div>
+                <div class="flex items-center gap-2">
+                  <input id="main-products-page-input" type="number" min="1" step="1"
+                    class="w-[90px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="页码" />
+                  <button id="main-products-page-go" type="button"
+                    class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50">
+                    跳转
+                  </button>
+                </div>
+                <button id="main-products-next" type="button"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  下一页
+                </button>
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-100">
+                  <span class="text-xs text-slate-400 whitespace-nowrap">每页</span>
+                  <input id="main-products-size" type="number" min="1" step="1" value="10"
+                    class="w-[100px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="条数" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Review (商品审核) Panel ── -->
+        <div id="view-review" class="p-6 hidden">
+          <div class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <!-- Header -->
+            <div
+              class="px-6 py-4 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-sm">
+                  <i class="fas fa-clipboard-check text-sm"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">商品审核</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">审核自传商品及他人提交的商品</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="review-status-filter"
+                  class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-accent/20 cursor-pointer">
+                  <option value="">全部状态</option>
+                  <option value="pending">⏳ 待审核</option>
+                  <option value="approved">✅ 已通过</option>
+                  <option value="rejected">❌ 已拒绝</option>
+                </select>
+              </div>
+            </div>
+            <!-- Review List -->
+            <div class="p-6">
+              <div id="review-list" class="space-y-3">
+                <div class="text-sm text-slate-400 py-8 text-center"><i
+                    class="fas fa-spinner fa-spin mr-2"></i>加载审核列表...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ── Warehouse Panel ── -->
+        <div id="view-warehouse" class="p-6 hidden">
+          <div class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
+            <!-- Header -->
+            <div
+              class="px-6 py-4 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+                  <i class="fas fa-warehouse text-sm"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-black text-slate-900">仓库管理</h2>
+                  <p class="text-[11px] text-slate-400 font-medium">管理仓库信息与地址簿</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="warehouse-batch-bind-btn"
+                  class="text-xs font-bold text-slate-500 border border-slate-200 bg-white rounded-xl px-3.5 py-2 hover:bg-slate-50 transition flex items-center gap-1.5">
+                  <i class="fas fa-link text-[10px]"></i>批量绑定
+                </button>
+                <button id="warehouse-add-btn"
+                  class="text-xs font-bold text-white bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl px-4 py-2 hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1.5">
+                  <i class="fas fa-plus text-[10px]"></i>新增仓库
+                </button>
+              </div>
+            </div>
+            <!-- Warehouse List -->
+            <div class="p-6">
+              <div id="warehouse-list" class="space-y-3">
+                <div class="text-sm text-slate-400 py-8 text-center"><i
+                    class="fas fa-spinner fa-spin mr-2"></i>加载仓库数据...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Customers Panel ── -->
+        <div id="view-customers" class="p-6 hidden">
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <div
+              class="bg-gradient-to-br from-accent/5 to-accent/10 border border-accent/20 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-accent/15 flex items-center justify-center">
+                <i class="fas fa-users text-accent text-lg"></i>
+              </div>
+              <div>
+                <div class="text-[10px] text-accent font-bold uppercase tracking-wider">总客户数</div>
+                <div id="cust-stat-total" class="text-xl font-black text-slate-800 mt-0.5">-</div>
+              </div>
+            </div>
+            <div
+              class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 border border-emerald-200/60 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+                <i class="fas fa-wallet text-emerald-600 text-lg"></i>
+              </div>
+              <div>
+                <div class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">总余额</div>
+                <div id="cust-stat-balance" class="text-xl font-black text-slate-800 mt-0.5">-</div>
+              </div>
+            </div>
+            <div
+              class="bg-gradient-to-br from-blue-50 to-blue-100/50 border border-blue-200/60 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-blue-500/15 flex items-center justify-center">
+                <i class="fas fa-chart-line text-blue-600 text-lg"></i>
+              </div>
+              <div>
+                <div class="text-[10px] text-blue-600 font-bold uppercase tracking-wider">累计消费</div>
+                <div id="cust-stat-spent" class="text-xl font-black text-slate-800 mt-0.5">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Table -->
+          <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <div class="flex items-center gap-2"><i class="fas fa-users text-accent text-sm"></i><span
+                  class="text-sm font-extrabold text-slate-800">客户管理</span></div>
+              <div class="flex items-center gap-2">
+                <div
+                  class="text-[10px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 font-bold">
+                  <i class="fas fa-wallet mr-1 text-emerald-500"></i>支持查看明细 & 调整余额
+                </div>
+                <div
+                  class="text-[10px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 font-bold">
+                  <i class="fas fa-lock mr-1"></i>不可删除客户
+                </div>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="orders-thead">
+                    <th class="px-5 py-3 text-left">客户信息</th>
+                    <th class="px-5 py-3 text-left">电话</th>
+                    <th class="px-5 py-3 text-right">余额 / 消费</th>
+                    <th class="px-5 py-3 text-center">订单数</th>
+                    <th class="px-5 py-3 text-left">注册日期</th>
+                    <th class="px-5 py-3 text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody">
+                  <tr>
+                    <td colspan="6" class="px-5 py-12 text-center text-slate-400 text-sm"><i
+                        class="fas fa-spinner fa-spin mr-2"></i>加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Customer Detail Panel (hidden by default) -->
+          <div id="customer-detail-panel" class="hidden mt-5">
+            <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl overflow-hidden">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                <div class="flex items-center gap-2"><i class="fas fa-id-card text-accent text-sm"></i><span
+                    class="text-sm font-extrabold text-slate-800">客户明细</span></div>
+                <button id="customer-detail-close"
+                  class="text-slate-400 hover:text-slate-600 text-sm transition-colors"><i
+                    class="fas fa-times"></i></button>
+              </div>
+              <div id="customer-detail-body" class="p-5">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Profile Panel ── -->
+        <div id="view-profile" class="p-6 hidden">
+          <div class="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-6 max-w-lg">
+            <div class="flex items-center gap-2 mb-5"><i class="fas fa-user-circle text-accent text-sm"></i><span
+                class="text-sm font-extrabold text-slate-800">账户信息</span></div>
+            <div class="space-y-4" id="profile-info">
+              <div class="skeleton-bar h-5 w-full"></div>
+              <div class="skeleton-bar h-5 w-3/4"></div>
+              <div class="skeleton-bar h-5 w-1/2"></div>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- end scrollable flex-1 container -->
+    </main>
+  </div>
+
+  <div id="tiktok-sku-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center">
+    <div id="tiktok-sku-modal-overlay" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div
+      class="relative max-w-3xl w-[92vw] max-h-[90vh] bg-white rounded-2xl shadow-soft border border-slate-100 flex flex-col my-6">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div id="tiktok-sku-modal-title" class="text-base font-bold text-slate-800 truncate">SKU 组合配置</div>
+          <div id="tiktok-sku-modal-subtitle" class="text-xs text-slate-400 mt-0.5 truncate">-</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="tiktok-sku-modal-status" class="text-[11px] px-2 py-1 rounded-full border font-black">未完成</span>
+          <button id="tiktok-sku-modal-close" type="button"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">Código identificador <span
+                class="text-rose-600">*</span></div>
+            <div class="flex items-center gap-2">
+              <select data-sku-modal-field="sku_identifier_type"
+                class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                <option value="GTIN">GTIN</option>
+                <option value="EAN">EAN</option>
+                <option value="UPC">UPC</option>
+                <option value="ISBN">ISBN</option>
+                <option value="JAN">JAN</option>
+              </select>
+              <input data-sku-modal-field="sku_identifier_code"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">SKU 编码 <span class="text-rose-600">*</span></div>
+            <input data-sku-modal-field="product_sn"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">库存 (product_number) <span
+                class="text-rose-600">*</span></div>
+            <input data-sku-modal-field="product_number"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">价格 <span class="text-rose-600">*</span></div>
+            <input data-sku-modal-field="product_price"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="temu-sku-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center">
+    <div id="temu-sku-modal-overlay" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div
+      class="relative max-w-3xl w-[92vw] max-h-[90vh] bg-white rounded-2xl shadow-soft border border-slate-100 flex flex-col my-6">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div id="temu-sku-modal-title" class="text-base font-bold text-slate-800 truncate">SKU 组合编辑</div>
+          <div id="temu-sku-modal-subtitle" class="text-xs text-slate-400 mt-0.5 truncate">-</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="temu-sku-modal-status" class="text-[11px] px-2 py-1 rounded-full border font-black">未完成</span>
+          <button id="temu-sku-modal-close" type="button"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">SKU 编码</div>
+            <input data-sku-modal-field="product_sn"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">库存 (product_number)</div>
+            <input data-sku-modal-field="product_number"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">价格 (MXN)</div>
+            <input data-sku-modal-field="product_price"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">重量 (g)</div>
+            <input data-sku-modal-field="weight"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">宽度 (cm)</div>
+            <input data-sku-modal-field="width" type="number" min="0" step="1" inputmode="numeric"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">高度 (cm)</div>
+            <input data-sku-modal-field="height" type="number" min="0" step="1" inputmode="numeric"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold text-slate-600">长度 (cm)</div>
+            <input data-sku-modal-field="length" type="number" min="0" step="1" inputmode="numeric"
+              class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
+            <span>属性图（最多 10 张）</span>
+            <button id="temu-sku-modal-upload" type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800">
+              上传图片
+            </button>
+            <input id="temu-sku-modal-file" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+          <div id="temu-sku-modal-images" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="shein-attr-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center">
+    <div id="shein-attr-modal-overlay" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-2xl mx-4 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
+        <div class="min-w-0">
+          <div id="shein-attr-modal-title" class="text-base font-bold text-slate-800 truncate">-</div>
+          <div id="shein-attr-modal-subtitle" class="text-xs text-slate-400 mt-0.5 truncate">-</div>
+        </div>
+        <button id="shein-attr-modal-close" type="button"
+          class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div id="shein-attr-modal-body" class="p-5 space-y-3 max-h-[60vh] overflow-y-auto"></div>
+      <div class="flex items-center justify-between gap-3 p-5 border-t border-slate-100">
+        <button id="shein-attr-modal-clear" type="button"
+          class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">&#28165;&#31354;</button>
+        <div class="flex items-center gap-2">
+          <button id="shein-attr-modal-cancel" type="button"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">&#21462;&#28040;</button>
+          <button id="shein-attr-modal-confirm" type="button"
+            class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent/90">&#30830;&#35748;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="image-viewer" class="fixed inset-0 hidden z-50">
+    <div id="image-viewer-backdrop" class="absolute inset-0 bg-slate-900/70"></div>
+    <div class="absolute inset-0 p-4 flex items-center justify-center">
+      <div class="bg-white rounded-2xl shadow-soft border border-slate-100 max-w-5xl w-full overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="text-sm font-black text-slate-800 flex items-center gap-2">
+            <i class="fas fa-up-right-and-down-left-from-center text-slate-500"></i>查看原图
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="image-viewer-open" href="#" target="_blank" rel="noreferrer"
+              class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i class="fas fa-arrow-up-right-from-square mr-1"></i>新窗口打开
+            </a>
+            <button id="image-viewer-close" type="button"
+              class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+              <i class="fas fa-xmark mr-1"></i>关闭
+            </button>
+          </div>
+        </div>
+        <div class="bg-slate-50 p-4 flex items-center justify-center">
+          <img id="image-viewer-img" alt="preview" class="max-h-[75vh] w-auto object-contain" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="orders-detail-modal" class="fixed inset-0 z-[60] hidden">
+    <div id="orders-detail-modal-overlay" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
+      <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div id="orders-detail-modal-header"
+          class="px-6 py-5 bg-white border-b border-slate-100 flex justify-between items-center">
+          <div class="min-w-0">
+            <div id="orders-detail-modal-title" class="text-base font-bold text-slate-800 truncate">订单详情</div>
+            <div id="orders-detail-modal-subtitle" class="text-xs text-slate-400 mt-0.5 truncate">-</div>
+
+            <div id="orders-detail-modal-ali-header" class="hidden">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm font-medium opacity-80">交易 ID:</span>
+                <span id="orders-detail-modal-trade-id" class="font-mono text-sm tracking-wider">-</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="orders-detail-modal-trade-status" class="px-2 py-0.5 rounded text-xs font-bold uppercase">
+                  -
+                </span>
+                <span class="text-xs opacity-80 flex items-center gap-1">
+                  <i class="far fa-clock text-[12px]"></i>
+                  <span id="orders-detail-modal-trade-date">-</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <button id="orders-detail-modal-close" type="button"
+            class="p-2 hover:bg-slate-100 rounded-full transition-colors" aria-label="关闭" title="关闭">
+            <i class="fas fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div id="orders-detail-modal-content" class="flex-1 overflow-y-auto p-6 space-y-6">
+          <div id="orders-detail-modal-error"
+            class="hidden text-xs bg-rose-50 border border-rose-100 text-rose-600 px-3 py-2 rounded-lg"></div>
+          <div id="orders-detail-modal-meta" class="hidden text-xs bg-white border border-slate-100 rounded-xl p-3">
+          </div>
+          <div id="orders-detail-modal-body" class="space-y-6"></div>
+        </div>
+
+        <div id="orders-detail-modal-footer"
+          class="hidden p-6 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=2026-03-10-1"></script>
+</body>
+
+</html>
